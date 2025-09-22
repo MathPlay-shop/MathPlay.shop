@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔥 Desafío Matemático 🔥</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Comic Neue', cursive; }
+
+body { 
+  min-height: 100vh; display: flex; justify-content: center; align-items: center; flex-direction: column; 
+  color: #fff; text-align: center; 
+  background: linear-gradient(120deg, #ff74ec, #4eedf8);
+}
+
+h1 { font-size: 3.5rem; margin-bottom: 15px; text-shadow: 3px 3px #000; color: #F2E30C; }
+.subtitle { font-size: 1.5rem; margin-bottom: 10px; color: #8AF26D; text-shadow: 2px 2px #000; font-weight: bold; }
+
+#challengeMessage { font-size: 1.4rem; color: #000; margin-bottom: 20px; font-weight: bold; text-shadow: 1px 1px #fff; }
+
+.back-button { position: fixed; top: 20px; left: 20px; background: rgba(255,255,255,0.3); color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 20px; font-weight: 700; transition: background .2s; z-index: 1000;}
+.back-button:hover { background: rgba(255,255,255,0.5); }
+
+.game-container { background: #f0f4ff; border-radius: 20px; padding: 50px 40px; width: 700px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 6px 16px rgba(0,0,0,0.15); }
+
+.difficulty { display: flex; justify-content: center; margin-bottom: 25px; }
+.diff-btn { padding: 15px 25px; margin: 0 10px; font-size: 1.3rem; font-weight: bold; color: #fff; border-radius: 15px; cursor: pointer; border: none; transition: transform 0.2s, box-shadow 0.2s; }
+.diff-btn:nth-child(1) { background: linear-gradient(90deg, #ff9de2, #ff74ec); } 
+.diff-btn:nth-child(2) { background: linear-gradient(90deg, #4eedf8, #70f7ff); } 
+.diff-btn:nth-child(3) { background: linear-gradient(90deg, #f2e30c, #f7d74e); color:#000; } 
+.diff-btn:hover { transform: scale(1.05); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+.diff-btn.selected { background: #fff; color: #d63384; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+
+#startBtn { margin-top: 20px; padding: 15px 30px; font-size: 1.4rem; border: none; border-radius: 20px; cursor: pointer; background: linear-gradient(90deg, #6ecbff, #f770b5); color:#fff; font-weight: bold; }
+#startBtn:hover { transform: scale(1.05); }
+
+.number-box-container { background: #e6f0ff; color: #000; font-size: 3.5rem; width: 100%; padding: 45px; border-radius: 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 6px 16px rgba(0,0,0,0.15); margin-bottom: 15px; display: none; }
+.number-box { width: 30%; display: flex; justify-content: center; align-items: center; }
+.question-mark { font-size: 3.5rem; font-weight: bold; color: #d63384; animation: blink 1s infinite alternate; }
+@keyframes blink { from {opacity:1;} to {opacity:.5;} }
+
+.buttons { margin-bottom: 10px; display: none; justify-content: center; width: 100%; }
+button.choice { flex:1; margin: 0 12px; padding: 22px 0; font-size: 1.6rem; border: none; border-radius: 15px; cursor: pointer; font-weight: bold; color: #fff; transition: transform 0.2s, box-shadow 0.2s; }
+.btn-menor { background: linear-gradient(90deg, #ff9de2, #ff74ec); color: #fff; box-shadow: 0 0 15px #ff74ec,0 0 30px #ff9de2; }
+.btn-igual { background: linear-gradient(90deg, #4eedf8, #70f7ff); color: #000; box-shadow: 0 0 15px #4eedf8,0 0 30px #70f7ff; }
+.btn-mayor { background: linear-gradient(90deg, #f2e30c, #f7d74e); color: #000; box-shadow: 0 0 15px #f2e30c,0 0 30px #f7d74e; }
+button.choice:hover { transform: scale(1.05); }
+
+.feedback-message { font-size: 1.4rem; min-height: 28px; margin-bottom: 15px; color:#000; font-weight:bold; }
+.question-count { font-size: 1.4rem; margin-bottom: 15px; display: none; color:#d63384; }
+.score-container { font-size: 1.5rem; margin-top: 25px; display: none; color:#6c63ff; }
+.final-message { font-size: 2rem; font-weight: bold; margin-top:30px; display: none; }
+.final-buttons { margin-top: 25px; display:flex; justify-content:center; width:100%; display: none; }
+.final-buttons button { flex: none; padding: 12px 20px; font-size: 1.1rem; border: none; border-radius: 12px; cursor: pointer; color: #fff; font-weight: bold; background: linear-gradient(90deg, #6ecbff, #f770b5); transition: all 0.2s ease; }
+.final-buttons button:hover { transform: scale(1.05); }
+
+.error-x { position:absolute; font-size:4rem; color:#d63384; font-weight:bold; top:50%; left:50%; transform:translate(-50%,-50%) scale(0); opacity:0; transition: transform 0.5s ease, opacity 0.5s ease; }
+.error-x.show { transform:translate(-50%,-50%) scale(1.3); opacity:1; }
+</style>
+</head>
+<body>
+
+<a href="segundo-grado.html" class="back-button" id="backBtn">⬅ Volver</a>
+
+<h1>🔥 Desafío Matemático 🔥</h1>
+<div class="subtitle" id="subtitle">Primero, selecciona la dificultad</div>
+
+<div class="game-container" id="game-container">
+  <div id="challengeMessage">¡Te reto a encontrar el número mayor y el menor! ¿Te atreves a hacerlo?</div>
+
+  <div class="difficulty" id="difficultyBtns">
+    <div class="diff-btn" onclick="selectDifficulty('facil', this)">Fácil</div>
+    <div class="diff-btn" onclick="selectDifficulty('medio', this)">Medio</div>
+    <div class="diff-btn" onclick="selectDifficulty('dificil', this)">Difícil</div>
+  </div>
+
+  <button id="startBtn" onclick="startGame()" style="display:none;">🚀 Iniciar Juego</button>
+
+  <div class="question-count" id="questionCount">Ejercicio: <span id="exercise">0</span>/15</div>
+
+  <div class="number-box-container" id="numberBoxContainer">
+    <div class="number-box" id="number1">0</div>
+    <div class="question-mark">?</div>
+    <div class="number-box" id="number2">0</div>
+    <div class="error-x" id="errorX">✖</div>
+  </div>
+
+  <div class="buttons" id="buttons">
+    <button class="choice btn-menor" onclick="checkAnswer('menor')">&lt;</button>
+    <button class="choice btn-igual" onclick="checkAnswer('igual')">=</button>
+    <button class="choice btn-mayor" onclick="checkAnswer('mayor')">&gt;</button>
+  </div>
+
+  <div class="feedback-message" id="message"></div>
+  <div class="score-container" id="scoreContainer">Puntaje: <span id="score">0</span></div>
+</div>
+
+<div class="final-message" id="finalMessage"></div>
+<div class="final-buttons" id="finalButtons">
+  <button class="btn-next" onclick="resetGame()">🔄 Volver a jugar</button>
+</div>
+
+<script>
+let score=0, difficulty="", number1=0, number2=0, exerciseCount=0, totalExercises=15;
+
+function selectDifficulty(level, btn){
+  if(difficulty) return;
+  difficulty=level;
+  document.querySelectorAll(".diff-btn").forEach(b=>b.classList.remove("selected"));
+  btn.classList.add("selected");
+  document.getElementById("startBtn").style.display="block";
+  document.getElementById("subtitle").textContent = "Has elegido "+level.toUpperCase()+". Ahora, inicia el juego 🚀";
+  document.getElementById("difficultyBtns").style.display = "none";
+}
+
+function startGame(){
+  score=0; exerciseCount=0;
+  document.getElementById("score").textContent=score;
+  document.getElementById("exercise").textContent=exerciseCount;
+  document.getElementById("numberBoxContainer").style.display="flex";
+  document.getElementById("buttons").style.display="flex";
+  document.getElementById("questionCount").style.display="block";
+  document.getElementById("scoreContainer").style.display="block";
+  document.getElementById("startBtn").style.display="none";
+  document.getElementById("message").textContent = "";
+  generateNumbers();
+}
+
+function generateNumbers(){
+  if(difficulty==="facil"){number1=Math.floor(Math.random()*10)+1; number2=Math.floor(Math.random()*10)+1;}
+  else if(difficulty==="medio"){number1=Math.floor(Math.random()*20)+1; number2=Math.floor(Math.random()*20)+1;}
+  else if(difficulty==="dificil"){
+    let a1=Math.floor(Math.random()*20)+1,b1=Math.floor(Math.random()*20)+1,
+        a2=Math.floor(Math.random()*20)+1,b2=Math.floor(Math.random()*20)+1;
+    number1=a1+b1; number2=a2+b2; 
+    document.getElementById("number1").textContent=`${a1}+${b1}`; 
+    document.getElementById("number2").textContent=`${a2}+${b2}`;
+    exerciseCount++;
+    document.getElementById("exercise").textContent=exerciseCount;
+    return;
+  }
+  document.getElementById("number1").textContent=number1;
+  document.getElementById("number2").textContent=number2;
+  exerciseCount++;
+  document.getElementById("exercise").textContent=exerciseCount;
+}
+
+function checkAnswer(choice){
+  let correct=(choice==="mayor"&&number1>number2)||(choice==="menor"&&number1<number2)||(choice==="igual"&&number1===number2);
+  if(correct){document.getElementById("message").textContent="¡Correcto! 🎉"; score++;}
+  else{
+    document.getElementById("message").textContent="Error ❌"; 
+    let x=document.getElementById("errorX"); 
+    x.classList.add("show"); 
+    setTimeout(()=>x.classList.remove("show"),800);
+  }
+  document.getElementById("score").textContent=score;
+
+  if(exerciseCount>=totalExercises) endGame();
+  else generateNumbers();
+}
+
+function endGame(){
+  document.getElementById("numberBoxContainer").style.display="none";
+  document.getElementById("buttons").style.display="none";
+  document.getElementById("questionCount").style.display="none";
+  document.getElementById("scoreContainer").style.display="none";
+
+  const finalMsg = document.getElementById("finalMessage");
+  const finalBtns = document.getElementById("finalButtons");
+
+  finalMsg.style.display = "block";
+  finalBtns.style.display = "flex";
+  finalMsg.textContent = "Obtuviste "+score+" puntos.";
+}
+
+document.getElementById("backBtn").addEventListener("click", ()=>{
+  if(document.getElementById("numberBoxContainer").style.display==="flex" || document.getElementById("finalMessage").style.display==="block"){
+    resetGame();
+  } else {
+    window.location.href = "segundo-grado.html";
+  }
+});
+
+function resetGame(){
+  score=0; exerciseCount=0; difficulty="";
+  document.getElementById("numberBoxContainer").style.display="none";
+  document.getElementById("buttons").style.display="none";
+  document.getElementById("questionCount").style.display="none";
+  document.getElementById("scoreContainer").style.display="none";
+  document.getElementById("finalMessage").style.display="none";
+  document.getElementById("finalButtons").style.display="none";
+
+  document.querySelectorAll(".diff-btn").forEach(b=>b.classList.remove("selected"));
+  document.getElementById("startBtn").style.display="block";
+  document.getElementById("difficultyBtns").style.display = "flex";
+  document.getElementById("subtitle").textContent = "Primero, selecciona la dificultad";
+  document.getElementById("message").textContent = ""; 
+}
+</script>
+</body>
+</html>

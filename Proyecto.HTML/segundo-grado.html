@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Juegos Matemáticos</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif; /* Igual al de la imagen */
+      text-align: center;
+      /* Fondo llamativo con colores vivos y animación */
+      background: linear-gradient(135deg, #fd8b8f, #bb5afc, #ff74d8, #84b1ff, #72fca4, #ff41df);
+      background-size: 600% 600%;
+      animation: gradientBG 12s ease infinite;
+      margin: 0;
+      padding: 0;
+    }
+
+    @keyframes gradientBG {
+      0% {background-position: 0% 50%;}
+      50% {background-position: 100% 50%;}
+      100% {background-position: 0% 50%;}
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      padding: 30px;
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    .card {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
+      transition: transform 0.2s;
+      height: 200px; /* Todas del mismo tamaño */
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card:hover {
+      transform: scale(1.05);
+    }
+
+    .emoji {
+      font-size: 40px;
+      margin-bottom: 8px;
+    }
+    h3 {
+      color: #28a745; /* Verde igual al de la imagen */
+      font-size: 20px;
+      font-weight: bold;
+      margin: 5px 0;
+    }
+    p {
+      color: #666; 
+      font-size: 14px;
+      margin: 0 0 10px 0;
+    }
+    .btn {
+      display: inline-block;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 25px;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      text-decoration: none;
+    }
+    .btn-azul { background-color: #007bff; }
+    .btn-verde { background-color: #28a745; }
+    .btn-rosa { background-color: #e83e8c; }
+    .btn-naranja { background-color: #fd7e14; }
+    .btn-morado { background-color: #6f42c1; }
+
+    /* Botón de inicio resaltado */
+    .volver {
+      text-align: left;
+      margin: 20px;
+    }
+    .volver a {
+      color: #ff3c6d; /* más llamativo */
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 28px; /* más grande */
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: #fff; /* fondo blanco */
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .volver a:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+      text-decoration: none;
+    }
+
+    /* Ajuste para que se acomode en pantallas pequeñas */
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 600px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="volver">
+    <!-- Botón Inicio resaltado -->
+    <a href="pantallaDeInicio.html">← Inicio</a>
+  </div>
+
+  <div class="container">
+    <!-- Caja 1 -->
+    <div class="card">
+      <div class="emoji">📏</div>
+      <h3>Recta Numérica</h3>
+      <p>Explora y aprende a ubicar números en la recta numérica.</p>
+      <a href="JUEGO_RECTA_NUMERICA.html" class="btn btn-azul">¡Jugar ahora!</a>
+    </div>
+
+    <!-- Caja 2 -->
+    <div class="card">
+      <div class="emoji">🧩</div>
+      <h3>Resolución de Problemas</h3>
+      <p>Desarrolla habilidades resolviendo diferentes situaciones matemáticas.</p>
+      <a href="JUEGO_PROBLEMAS.html" class="btn btn-verde">¡Jugar ahora!</a>
+    </div>
+
+    <!-- Caja 3 -->
+    <div class="card">
+      <div class="emoji">✖</div>
+      <h3>Aprendamos las Tablas</h3>
+      <p>Práctica y memoriza las tablas de multiplicar jugando.</p>
+      <a href="JUEGO_TABLAS.html" class="btn btn-naranja">¡Jugar ahora!</a>
+    </div>
+
+    <!-- Caja 4 -->
+    <div class="card">
+      <div class="emoji">📝</div>
+      <h3>Problemas con Tablas</h3>
+      <p>Aplica las tablas de multiplicar para resolver problemas divertidos.</p>
+      <a href="JUEGO_PROBLEMAS_TABLAS.html" class="btn btn-morado">¡Jugar ahora!</a>
+    </div>
+
+    <!-- Caja 5 -->
+    <div class="card">
+      <div class="emoji">🔢</div>
+      <h3>Comparación de Números</h3>
+      <p>Aprende a comparar números y descubre cuál es mayor o menor.</p>
+      <a href="JUEGO_COMPARACION.html" class="btn btn-rosa">¡Jugar ahora!</a>
+    </div>
+  </div>
+</body>
+</html>

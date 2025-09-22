@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mathplay - Recta Numérica 3 cifras</title>
+<style>
+  body {
+    font-family: 'Comic Sans MS', sans-serif;
+    background: linear-gradient(135deg, #9ae2ff, #ff6cf3, #877eff, #a56acc);
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #333;
+    position: relative;
+  }
+  #btnVolver {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    padding: 10px 15px;
+    background: #6171ff;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+  }
+  #btnVolver:hover { background: #2effff; }
+  .container {
+    background: #fff;
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    text-align: center;
+    width: 95%;
+    max-width: 900px;
+  }
+  h1 { font-size: 2rem; margin-bottom: 10px; color: #6a1b9a; }
+  .instrucciones { font-size: 1rem; }
+  .recta {
+    display: flex;
+    justify-content: space-between;
+    margin: 30px 0;
+    padding: 20px;
+    border-bottom: 3px solid #6a89cc;
+    position: relative;
+  }
+  .espacio {
+    width: 60px;
+    height: 60px;
+    border-bottom: 2px solid #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1rem;
+    background: #eee;
+    border-radius: 5px;
+  }
+  .numeros {
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; margin-top: 20px;
+  }
+  .numero {
+    width: 60px; height: 60px;
+    background: #fc80c4;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; font-weight: bold; color: #333;
+    cursor: grab; transition: transform 0.2s;
+  }
+  .numero:active { cursor: grabbing; transform: scale(1.2); }
+  #mensaje { margin-top: 20px; font-size: 1.2rem; font-weight: bold; }
+  #btnSiguiente {
+    margin-top: 20px; padding: 10px 20px;
+    border: none; background: #6a1b9a; color: white;
+    font-size: 1rem; border-radius: 10px; cursor: pointer;
+    transition: 0.3s;
+  }
+  #btnSiguiente:hover { background: #8e24aa; }
+</style>
+</head>
+<body>
+
+<button id="btnVolver" onclick="window.location.href='tercer-grado.html'">⬅ Volver a los juegos</button>
+
+<div class="container">
+  <h1>🎯 Juego de la Recta Numérica</h1>
+  <p class="instrucciones">Arrastra los números correctos a su lugar en la recta.</p>
+
+  <div class="recta" id="recta"></div>
+  <div class="numeros" id="numeros"></div>
+  <div id="mensaje"></div>
+  <button id="btnSiguiente">➡ Siguiente</button>
+</div>
+
+<script>
+const recta = document.getElementById("recta");
+const numerosDiv = document.getElementById("numeros");
+const mensaje = document.getElementById("mensaje");
+const btnSiguiente = document.getElementById("btnSiguiente");
+
+let numeroArrastrado = null;
+let nivelActual = 0;
+
+// Niveles: rectas grandes de 3 cifras con 4 espacios vacíos
+const niveles = [
+  { inicio: 101, fin: 110, vacios: [103, 106, 108, 109] },
+  { inicio: 201, fin: 210, vacios: [202, 205, 207, 210] },
+  { inicio: 301, fin: 310, vacios: [303, 304, 308, 309] },
+  { inicio: 401, fin: 410, vacios: [402, 404, 407, 409] },
+  { inicio: 501, fin: 510, vacios: [503, 506, 508, 510] },
+  { inicio: 601, fin: 610, vacios: [602, 605, 607, 609] },
+  { inicio: 701, fin: 710, vacios: [703, 706, 708, 710] },
+  { inicio: 801, fin: 810, vacios: [802, 804, 807, 809] },
+  { inicio: 901, fin: 910, vacios: [903, 905, 908, 910] },
+  { inicio: 911, fin: 920, vacios: [912, 914, 917, 919] }
+];
+
+cargarNivel(nivelActual);
+
+function cargarNivel(nivel) {
+  recta.innerHTML = "";
+  numerosDiv.innerHTML = "";
+  mensaje.textContent = "";
+
+  const { inicio, fin, vacios } = niveles[nivel];
+  const numeros = [];
+  for(let i=inicio;i<=fin;i++) numeros.push(i);
+
+  // Crear recta con espacios para rellenar
+  numeros.forEach(num => {
+    const espacio = document.createElement("div");
+    espacio.classList.add("espacio");
+    if(vacios.includes(num)){
+      espacio.setAttribute("data-numero", num);
+      espacio.textContent = ""; // vacío
+    } else {
+      espacio.textContent = num;
+      espacio.setAttribute("data-numero", num); // ya completado
+    }
+    recta.appendChild(espacio);
+  });
+
+  // Crear números para arrastrar (los vacíos)
+  const desordenados = [...vacios].sort(() => Math.random() - 0.5);
+  desordenados.forEach(num => {
+    const numero = document.createElement("div");
+    numero.classList.add("numero");
+    numero.setAttribute("draggable", "true");
+    numero.textContent = num;
+    numerosDiv.appendChild(numero);
+
+    numero.addEventListener("dragstart", () => numeroArrastrado = numero);
+  });
+
+  // Eventos drop
+  const espacios = document.querySelectorAll(".espacio");
+  espacios.forEach(espacio => {
+    espacio.addEventListener("dragover", e => e.preventDefault());
+    espacio.addEventListener("drop", () => {
+      if(!numeroArrastrado) return;
+      const numeroCorrecto = espacio.getAttribute("data-numero");
+      if(numeroCorrecto == numeroArrastrado.textContent && espacio.textContent === '') {
+        espacio.textContent = numeroArrastrado.textContent;
+        numeroArrastrado.remove();
+        mostrarMensaje("✅ ¡Muy bien! Sigue así 🤩", "success");
+      } else {
+        mostrarMensaje("❌ Te equivocaste, pero tú puedes 💪", "error");
+      }
+      numeroArrastrado = null;
+    });
+  });
+}
+
+function mostrarMensaje(texto, tipo){
+  mensaje.textContent = texto;
+  mensaje.style.color = tipo === "success" ? "green" : "red";
+}
+
+btnSiguiente.addEventListener("click", () => {
+  const vaciosPendientes = Array.from(document.querySelectorAll(".espacio"))
+    .filter(e => e.textContent === "");
+  
+  if(vaciosPendientes.length > 0){
+    mostrarMensaje("⚠️ Completa la recta antes de continuar", "error");
+    return;
+  }
+
+  nivelActual++;
+  if(nivelActual < niveles.length){
+    cargarNivel(nivelActual);
+  } else {
+    mensaje.textContent = "🎉 ¡Felicidades! Completaste todos los ejercicios 👏";
+    mensaje.style.color = "blue";
+    recta.innerHTML = "";
+    numerosDiv.innerHTML = "";
+    btnSiguiente.style.display = "none"; // Ocultar botón cuando no hay más niveles
+  }
+});
+</script>
+
+</body>
+</html>
+

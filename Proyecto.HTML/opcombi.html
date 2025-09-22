@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operaciones Combinadas</title>
+<style>
+body {
+  font-family: 'Comic Sans MS', sans-serif;
+  background: linear-gradient(135deg, #4ee4ff, #f900bb, #ab47bc, #ff75a3, #45dbcf);
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  flex-direction: column;
+  padding-top: 50px;
+}
+
+#btnVolver {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  background: #ab47bc;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  z-index: 1000;
+}
+#btnVolver:hover { background: #d500f9; }
+
+.container {
+  background: white;
+  padding: 30px;
+  border-radius: 25px;
+  box-shadow: 0 15px 30px rgba(0,0,0,0.25);
+  width: 95%;
+  max-width: 900px;
+  text-align: center;
+}
+
+h1 {
+  font-size: 2.2rem;
+  margin-bottom: 15px;
+  color: #d500f9;
+  text-shadow: 1px 1px 2px #ff80ab;
+}
+
+.indicaciones {
+  background: #fff0f5;
+  border: 2px solid #d500f9;
+  border-radius: 15px;
+  padding: 12px;
+  margin-bottom: 20px;
+  font-size: 1.2rem;
+  color: #333;
+}
+
+.ejercicios {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  align-items: center;
+}
+
+.ejercicio {
+  width: 90%;
+  max-width: 500px;
+  background: linear-gradient(135deg, #80fbff, #bf00f9);
+  border-radius: 20px;
+  padding: 25px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: white;
+  font-size: 1.5rem;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.ejercicio:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 25px rgba(0,0,0,0.35);
+}
+
+input {
+  width: 130px;
+  padding: 7px;
+  font-size: 1.4rem;
+  border: 2px solid white;
+  border-radius: 12px;
+  text-align: center;
+  margin-top: 15px;
+  background: rgba(255,255,255,0.2);
+  color: white;
+  transition: 0.3s;
+}
+
+button {
+  margin-top: 10px;
+  padding: 10px 20px;
+  border: none;
+  background: #d500f9;
+  color: white;
+  font-size: 1rem;
+  font-weight: bold;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.25);
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #ff4ecb;
+  transform: scale(1.08);
+}
+
+.resultado {
+  margin-top: 10px;
+  font-weight: bold;
+  font-size: 1.2rem;
+}
+.correcto { color: #4caf50; }
+.incorrecto { color: #ff1744; }
+
+#btnSiguiente {
+  margin-top: 20px;
+}
+
+#mensaje {
+  margin-top: 20px;
+  font-weight: bold;
+  font-size: 1.4rem;
+  transition: 0.3s;
+}
+</style>
+</head>
+<body>
+
+<button id="btnVolver" onclick="window.location.href='http://127.0.0.1:5501/tercer-grado.html'">⬅ Volver a los juegos</button>
+
+<div class="container">
+  <h1>🧮 Operaciones Combinadas</h1>
+  <div class="indicaciones">
+    Resuelve las siguientes <b>operaciones combinadas</b> y escribe el resultado.  
+    Haz clic en <b>Comprobar</b> en cada ejercicio para ver si tu respuesta es correcta.
+  </div>
+  <div class="ejercicios" id="ejercicios"></div>
+
+  <button id="btnSiguiente">➡ Siguiente</button>
+  <div id="mensaje"></div>
+</div>
+
+<script>
+const operaciones = ["+","-","*","/"];
+const totalEjercicios = 20;
+const porPagina = 3;
+let ejercicios = [];
+let nivel = 0;
+
+function generarNumero(max=20){ return Math.floor(Math.random()*max+1); }
+
+for(let i=0;i<totalEjercicios;i++){
+  let n1 = generarNumero();
+  let n2 = generarNumero();
+  let n3 = generarNumero();
+  let op1 = operaciones[Math.floor(Math.random()*4)];
+  let op2 = operaciones[Math.floor(Math.random()*4)];
+
+  // Asegurar que restas no den negativos
+  if(op1=="-" && n1 < n2){ [n1, n2] = [n2, n1]; }
+  if(op2=="-" && n2 < n3){ [n2, n3] = [n3, n2]; }
+
+  // Evitar divisiones por cero y decimales
+  if(op1=="/"){ if(n2===0) n2=1; n1 = n1 * n2; }
+  if(op2=="/"){ if(n3===0) n3=1; n2 = n2 * n3; }
+
+  let res = eval(`${n1} ${op1} ${n2} ${op2} ${n3}`);
+  ejercicios.push({n1, op1, n2, op2, n3, resultado:res});
+}
+
+const ejerciciosDiv = document.getElementById("ejercicios");
+const mensaje = document.getElementById("mensaje");
+
+function mostrarEjercicios(){
+  ejerciciosDiv.innerHTML = "";
+  for(let i=nivel; i<nivel+porPagina && i<ejercicios.length; i++){
+    const ex = ejercicios[i];
+    const div = document.createElement("div");
+    div.classList.add("ejercicio");
+
+    const p = document.createElement("p");
+    p.textContent = ex.n1 + " " + ex.op1 + " " + ex.n2 + " " + ex.op2 + " " + ex.n3;
+    div.appendChild(p);
+
+    const input = document.createElement("input");
+    input.type = "number";
+    input.placeholder="Resultado";
+    div.appendChild(input);
+
+    const btn = document.createElement("button");
+    btn.textContent = "✅ Comprobar";
+    btn.addEventListener("click", ()=>{
+      const valor = parseInt(input.value);
+      const resultadoSpan = div.querySelector(".resultado");
+      if(valor === ex.resultado){
+        resultadoSpan.textContent = "Correcto ✅";
+        resultadoSpan.className = "resultado correcto";
+      } else {
+        resultadoSpan.textContent = `Incorrecto ❌ (la respuesta es ${ex.resultado})`;
+        resultadoSpan.className = "resultado incorrecto";
+      }
+    });
+    div.appendChild(btn);
+
+    const resultadoSpan = document.createElement("div");
+    resultadoSpan.classList.add("resultado");
+    div.appendChild(resultadoSpan);
+
+    ejerciciosDiv.appendChild(div);
+  }
+}
+
+mostrarEjercicios();
+
+document.getElementById("btnSiguiente").addEventListener("click", ()=>{
+  nivel += porPagina;
+  if(nivel<ejercicios.length){
+    mostrarEjercicios();
+    mensaje.textContent="";
+  } else {
+    mensaje.textContent="🎉 ¡Felicidades! Completaste los ejercicios 👏";
+    ejerciciosDiv.innerHTML="";
+    document.getElementById("btnSiguiente").style.display="none";
+  }
+});
+</script>
+
+</body>
+</html>

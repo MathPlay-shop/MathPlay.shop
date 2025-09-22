@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juego de Tablas de Multiplicar</title>
+<style>
+  /* ===== Paleta de colores pastel vivos ===== */
+  :root {
+    --bg1: #ffcce6;   /* rosado más vivo */
+    --bg2: #b9f3f3;   /* aqua más vivo */
+    --primary: #ff80d5; /* rosado principal más fuerte */
+    --secondary: #80e0ff; /* aqua celeste vibrante */
+    --accent: #4db8ff; /* azul fuerte */
+    --ok: #a8f0c0; /* verde pastel más vivo */
+    --bad: #ffb3b8; /* rojo pastel más vivo */
+    --text: #3c4043; /* gris oscuro para mejor contraste */
+    --card: #ffffff;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Nunito", Arial, sans-serif;
+  }
+
+  body {
+    background: linear-gradient(135deg, var(--bg1), var(--bg2));
+    color: var(--text);
+    padding: 10px;
+    transition: background 0.5s ease-in-out;
+  }
+
+  /* ===== Encabezado ===== */
+  header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+
+  h1 {
+    color: var(--primary);
+    font-size: 2rem;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+
+  select, .btn {
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  select {
+    background: var(--accent);
+    color: #fff;
+    font-size: 1rem;
+  }
+
+  .btn {
+    background: var(--primary);
+    color: #fff;
+    font-size: 1rem;
+  }
+
+  .btn:hover {
+    background: var(--secondary);
+    transform: scale(1.08);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  }
+
+  /* ===== Botón de inicio en esquina ===== */
+  #backBtn {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 8px 14px;
+    font-size: 1rem;
+  }
+
+  /* ===== Layout general ===== */
+  .board {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 20px;
+    max-width: 1100px;
+    margin: auto;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.15);
+  }
+
+  .title-sec {
+    font-weight: bold;
+    color: var(--accent);
+    margin-bottom: 10px;
+    font-size: 1.3rem;
+  }
+
+  /* ===== Canvas de stickers ===== */
+  .canvas {
+    position: relative;
+    height: 420px;
+    background: linear-gradient(180deg, var(--secondary), #ffffff);
+    border-radius: 14px;
+    border: 2px solid var(--secondary);
+    overflow: hidden;
+    padding: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+  }
+
+  .sticker {
+    font-size: 30px;
+    margin: 4px;
+    animation: pop .3s ease;
+  }
+
+  @keyframes pop {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  /* ===== Lista de ejercicios ===== */
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .exercise {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .cell {
+    padding: 10px;
+    min-width: 40px;
+    text-align: center;
+    font-weight: bold;
+    background: #fefefe;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+  }
+
+  .in {
+    width: 60px;
+    padding: 8px;
+    text-align: center;
+    border-radius: 8px;
+    border: 2px solid var(--secondary);
+    font-weight: bold;
+    outline: none;
+    transition: 0.3s;
+    background: #fff;
+  }
+
+  .in:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 8px rgba(77, 184, 255, 0.6);
+  }
+
+  .ok {
+    background: var(--ok) !important;
+    border-color: var(--ok) !important;
+  }
+
+  .wrong {
+    background: var(--bad) !important;
+    border-color: var(--bad) !important;
+    animation: shake 0.3s ease 2;
+  }
+
+  @keyframes shake {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    50% { transform: translateX(4px); }
+    75% { transform: translateX(-4px); }
+    100% { transform: translateX(0); }
+  }
+
+  /* ===== Progreso ===== */
+  .progress {
+    margin-top: 12px;
+    height: 14px;
+    background: #f1f5f9;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--secondary), var(--primary));
+    transition: width 0.4s ease-in-out;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <button class="btn" id="backBtn"> ↩ Regresar</button>
+  <h1>Tablas de Multiplicar</h1>
+  <select id="tablaSelect">
+    <option value="1">Tabla del 1</option>
+    <option value="2">Tabla del 2</option>
+    <option value="3">Tabla del 3</option>
+    <option value="4">Tabla del 4</option>
+    <option value="5">Tabla del 5</option>
+    <option value="6">Tabla del 6</option>
+    <option value="7">Tabla del 7</option>
+    <option value="8">Tabla del 8</option>
+    <option value="9">Tabla del 9</option>
+    <option value="10">Tabla del 10</option>
+  </select>
+  <button class="btn" id="prevBtn">⬅ Anterior</button>
+  <button class="btn" id="nextBtn">Siguiente ➡</button>
+</header>
+
+<div class="board">
+  <!-- Panel de stickers -->
+  <section class="card">
+    <div class="title-sec">Cuenta los stickers para saber las respuestas 🏀⚽</div>
+    <div class="canvas" id="canvas"></div>
+    <div class="progress">
+      <div class="bar" id="bar"></div>
+    </div>
+  </section>
+
+  <!-- Panel de ejercicios -->
+  <aside class="card">
+    <div class="title-sec">Completa la tabla</div>
+    <div class="list" id="list"></div>
+  </aside>
+</div>
+
+<!-- Sonidos -->
+<audio id="soundCorrect" src="https://actions.google.com/sounds/v1/cartoon/slide_whistle_to_drum.ogg"></audio>
+<audio id="soundWrong" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"></audio>
+
+<script>
+(() => {
+  const tablaSelect = document.getElementById("tablaSelect");
+  const canvas = document.getElementById("canvas");
+  const list = document.getElementById("list");
+  const bar = document.getElementById("bar");
+  const soundCorrect = document.getElementById("soundCorrect");
+  const soundWrong = document.getElementById("soundWrong");
+
+  let tabla = 1;
+  let paso = 1;
+
+  // === Mostrar stickers ===
+  function mostrarStickers() {
+    canvas.innerHTML = "";
+    for (let i = 0; i < tabla * paso; i++) {
+      const sticker = document.createElement("div");
+      sticker.classList.add("sticker");
+      sticker.textContent = i % 2 === 0 ? "🏀" : "⚽";
+      canvas.appendChild(sticker);
+    }
+  }
+
+  // === Construir lista ===
+  function construirLista() {
+    list.innerHTML = "";
+    for (let i = 1; i <= 10; i++) {
+      const ex = document.createElement("div");
+      ex.className = "exercise";
+
+      const a = document.createElement("div"); a.className = "cell"; a.textContent = tabla;
+      const x = document.createElement("div"); x.className = "cell"; x.textContent = "×";
+      const b = document.createElement("div"); b.className = "cell"; b.textContent = i;
+      const eq = document.createElement("div"); eq.className = "cell"; eq.textContent = "=";
+
+      const input = document.createElement("input");
+      input.type = "number";
+      input.className = "in";
+      input.dataset.index = i;
+
+      input.addEventListener("keydown", e => {
+        if (e.key === "Enter") validar(input, i);
+      });
+
+      ex.append(a, x, b, eq, input);
+      list.appendChild(ex);
+    }
+  }
+
+  // === Validar respuesta ===
+  function validar(input, i) {
+    const val = Number(input.value);
+    const correcto = tabla * i;
+
+    if (val === correcto) {
+      input.classList.add("ok");
+      input.disabled = true;
+      soundCorrect.play();
+      if (i === paso) avanzar();
+    } else {
+      input.classList.add("wrong");
+      soundWrong.play();
+      setTimeout(() => input.classList.remove("wrong"), 500);
+    }
+  }
+
+  // === Avanzar paso ===
+  function avanzar() {
+    if (paso < 10) {
+      paso++;
+      mostrarStickers();
+      actualizarBarra();
+    }
+  }
+
+  // === Barra progreso ===
+  function actualizarBarra() {
+    bar.style.width = ((paso - 1) / 10 * 100) + "%";
+  }
+
+  // === Cambio de tabla ===
+  tablaSelect.addEventListener("change", () => {
+    tabla = Number(tablaSelect.value);
+    paso = 1;
+    construirLista();
+    mostrarStickers();
+    actualizarBarra();
+  });
+
+  document.getElementById("prevBtn").addEventListener("click", () => {
+    if (paso > 1) {
+      paso--;
+      mostrarStickers();
+      actualizarBarra();
+    }
+  });
+
+  document.getElementById("nextBtn").addEventListener("click", () => {
+    if (paso < 10) {
+      avanzar();
+    }
+  });
+
+  // === Botón regresar al index ===
+  document.getElementById("backBtn").addEventListener("click", () => {
+    window.location.href = "segundo-grado.html";
+  });
+
+  // Inicializar
+  construirLista();
+  mostrarStickers();
+  actualizarBarra();
+})();
+</script>
+
+</body>
+</html>

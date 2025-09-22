@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sumas Verticales de 4 Cifras</title>
+<style>
+  body {
+    font-family: 'Comic Sans MS', sans-serif;
+    background: linear-gradient(135deg, #ff4ecb, #d500f9, #ab47bc, #ff80ab, #f3e5f5);
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+  }
+
+  .container {
+    background: #fff;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    text-align: center;
+    width: 95%;
+    max-width: 900px;
+  }
+
+  h1 {
+    font-size: 1.8rem;
+    margin-bottom: 10px;
+    color: #d500f9;
+    text-shadow: 1px 1px 2px #ff80ab;
+  }
+
+  .indicacion {
+    background: #fce4ec;
+    border: 2px solid #ff4ecb;
+    padding: 12px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    font-weight: bold;
+    color: #4a148c;
+  }
+
+  .ejercicios { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 25px; 
+  }
+
+  .suma {
+    display: inline-block;
+    background: #fce4ec;
+    padding: 15px;
+    border-radius: 15px;
+    border: 3px solid #ff4ecb;
+    box-shadow: 0 5px 15px rgba(213,0,249,0.2);
+    text-align: center;
+  }
+
+  .fila {
+    display: flex;
+    justify-content: flex-end;
+    gap: 5px;
+    font-size: 1.3rem;
+  }
+
+  .cuadro {
+    width: 35px;
+    height: 35px;
+    border: 2px solid #ab47bc;
+    border-radius: 5px;
+    text-align: center;
+    font-size: 1.2rem;
+    background: #f8bbd0;
+    color: #4a148c;
+    font-weight: bold;
+  }
+
+  .inputResultado {
+    background: #ff80ab;
+    width: 35px;
+    height: 35px;
+    font-size: 1.2rem;
+    border: 2px solid #6a1b9a;
+    text-align: center;
+    font-weight: bold;
+  }
+
+  .btnComprobarEj {
+    margin-top: 10px;
+    padding: 8px 18px;
+    border: none;
+    background: #d500f9;
+    color: white;
+    font-size: 0.9rem;
+    font-weight: bold;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .btnComprobarEj:hover {
+    background: #ff4ecb;
+    transform: scale(1.05);
+  }
+
+  .resultado {
+    margin-top: 8px;
+    font-weight: bold;
+    font-size: 1rem;
+  }
+
+  .botones {
+    margin-top: 25px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+  }
+
+  button {
+    padding: 12px 25px;
+    border: none;
+    background: #d500f9;
+    color: white;
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+    transition: 0.3s;
+  }
+
+  button:hover {
+    background: #ff4ecb;
+    transform: scale(1.05);
+  }
+
+  #mensaje {
+    margin-top: 15px;
+    font-weight: bold;
+    font-size: 1.2rem;
+  }
+</style>
+</head>
+<body>
+
+<!-- Botón volver -->
+<button 
+  onclick="window.location.href='tercer-grado.html'" 
+  style="position: fixed; top: 15px; left: 15px; background:#ab47bc; color:white; 
+         border:none; padding:10px 18px; border-radius:10px; font-weight:bold; 
+         cursor:pointer; z-index:1000;">
+  ⬅ Volver a los juegos
+</button>
+
+<div class="container">
+  <h1>🎯 Sumas Verticales 4 Cifras</h1>
+
+  <div class="indicacion">
+    📝 Resuelve las siguientes sumas verticales de 4 cifras.  
+    👉 Recuerda: *lleva 1 cuando sea necesario*.
+  </div>
+
+  <div class="ejercicios" id="ejercicios"></div>
+  
+  <div class="botones">
+    <button id="btnSiguiente">➡ Siguiente</button>
+  </div>
+
+  <div id="mensaje"></div>
+</div>
+
+<script>
+const ejerciciosDiv = document.getElementById("ejercicios");
+const btnSiguiente = document.getElementById("btnSiguiente");
+const mensaje = document.getElementById("mensaje");
+
+let ejercicios = [];
+
+// Generar 20 ejercicios de 4 cifras
+for(let i=0; i<20; i++){
+  let a = Math.floor(Math.random()*9000 + 1000); 
+  let b = Math.floor(Math.random()*9000 + 1000);
+  let suma = a + b;
+  let sumaStr = suma.toString().padStart(4,'0');
+  ejercicios.push({a, b, sumaStr});
+}
+
+let nivel = 0; 
+
+function mostrarEjercicios() {
+  ejerciciosDiv.innerHTML = "";
+  for(let i=nivel; i<nivel+3 && i<ejercicios.length; i++){
+    const ex = ejercicios[i];
+
+    const sumaDiv = document.createElement("div");
+    sumaDiv.classList.add("suma");
+
+    const fila1 = document.createElement("div");
+    fila1.classList.add("fila");
+    ex.a.toString().padStart(4,'0').split('').forEach(c => {
+      const cuadro = document.createElement("div");
+      cuadro.classList.add("cuadro");
+      cuadro.textContent = c;
+      fila1.appendChild(cuadro);
+    });
+    sumaDiv.appendChild(fila1);
+
+    const fila2 = document.createElement("div");
+    fila2.classList.add("fila");
+    const signo = document.createElement("div");
+    signo.textContent = "+";
+    signo.style.width = "20px";
+    fila2.appendChild(signo);
+
+    ex.b.toString().padStart(4,'0').split('').forEach(c => {
+      const cuadro = document.createElement("div");
+      cuadro.classList.add("cuadro");
+      cuadro.textContent = c;
+      fila2.appendChild(cuadro);
+    });
+    sumaDiv.appendChild(fila2);
+
+    const hr = document.createElement("hr");
+    hr.style.margin="5px 0";
+    sumaDiv.appendChild(hr);
+
+    const fila3 = document.createElement("div");
+    fila3.classList.add("fila");
+    ex.sumaStr.split('').forEach(c => {
+      const input = document.createElement("input");
+      input.classList.add("cuadro","inputResultado");
+      input.setAttribute("maxlength","1");
+      input.setAttribute("data-valor",c);
+      fila3.appendChild(input);
+    });
+    sumaDiv.appendChild(fila3);
+
+    // Botón comprobar individual
+    const btnCheck = document.createElement("button");
+    btnCheck.textContent = "✅ Comprobar";
+    btnCheck.classList.add("btnComprobarEj");
+
+    // Mensaje individual
+    const res = document.createElement("div");
+    res.classList.add("resultado");
+
+    btnCheck.addEventListener("click", () => {
+      let correcto = true;
+      const inputs = fila3.querySelectorAll("input");
+      inputs.forEach(input => {
+        if(input.value == input.getAttribute("data-valor")){
+          input.style.borderColor = "green";
+        } else {
+          input.style.borderColor = "red";
+          correcto = false;
+        }
+      });
+      if(correcto){
+        res.textContent = "🎉 ¡Correcto!";
+        res.style.color = "green";
+      } else {
+        res.textContent = "❌ Hay errores, inténtalo de nuevo";
+        res.style.color = "red";
+      }
+    });
+
+    sumaDiv.appendChild(btnCheck);
+    sumaDiv.appendChild(res);
+    ejerciciosDiv.appendChild(sumaDiv);
+  }
+}
+
+mostrarEjercicios();
+
+// Botón siguiente
+btnSiguiente.addEventListener("click", () => {
+  nivel += 3;
+  if(nivel < ejercicios.length){
+    mostrarEjercicios();
+    mensaje.textContent = "";
+  } else {
+    mensaje.textContent = "🎉 ¡Felicidades! ¡Terminaste todas las sumas!";
+    ejerciciosDiv.innerHTML = "";
+    btnSiguiente.style.display = "none"; 
+  }
+});
+</script>
+
+</body>
+</html>

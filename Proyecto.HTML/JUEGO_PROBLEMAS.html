@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Juego de Sumas y Restas — 5 Niveles</title>
+<style>
+  :root{
+    --bg1:#f777c1;
+    --bg2:#25c7e4;
+    --bg3:#f0e5ff;
+    --primary:#ff7fc0;
+    --primary-2:#ff9ad0;
+    --aqua:#4fd3ff;
+    --aqua-2:#7ce3ff;
+    --lila:#b691ff;
+    --card:#ffffff;
+    --text:#3b3b3b;
+    --ok:#b8f7d0;
+    --bad:#ffc1e3;
+    --chip:#fff3fb;
+    --chip-border:#ffd4ec;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: "Nunito", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(1200px 800px at 10% -10%, var(--bg3) 0%, transparent 60%),
+      radial-gradient(1200px 800px at 110% 10%, var(--bg2) 0%, transparent 60%),
+      linear-gradient(180deg, var(--bg1), #fff);
+  }
+
+  .wrap{width:min(1100px,94%); margin:24px auto 40px;}
+  header{
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    margin-bottom:16px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+  }
+
+  .logo {
+    width:44px;
+    height:44px;
+    border-radius:12px;
+    background: linear-gradient(135deg, var(--primary), var(--aqua));
+    display:grid;
+    place-items:center;
+    color:white;
+    font-weight:900;
+    box-shadow:0 8px 24px #ff7fc040;
+    border: none;
+    cursor: pointer;
+    font-size: 1.4rem;
+  }
+
+  h1{font-size:clamp(1.1rem, 1.2rem + 1vw, 1.6rem); margin:0; color:#d9328e}
+
+  .levels{display:flex; gap:8px; flex-wrap:wrap}
+  .lvl{
+    border:none; cursor:pointer; font-weight:900; padding:10px 14px; border-radius:12px; color:#fff;
+    background:var(--primary); box-shadow:0 8px 24px #ff7fc040; transition:.18s transform, .18s filter;
+  }
+  .lvl:hover{transform:translateY(-1px); filter:brightness(1.05)}
+  .lvl[data-theme="aqua"]{background:var(--aqua); box-shadow:0 8px 24px #4fd3ff55}
+  .lvl[data-theme="lila"]{background:var(--lila); box-shadow:0 8px 24px #b691ff55}
+  .lvl[aria-current="true"]{outline:3px solid #fff; box-shadow:0 0 0 4px #00000010, inset 0 0 0 2px #ffffff66}
+
+  .grid{display:grid; grid-template-columns: 1.1fr .9fr; gap:16px}
+  .card{
+    background:var(--card); border-radius:20px; padding:18px;
+    box-shadow:0 16px 48px rgba(0,0,0,.06), inset 0 0 0 1px #00000008;
+  }
+  .title{font-weight:900; color:#cc2b85; margin-bottom:8px}
+  .hint{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;}
+  .chip{
+    background:var(--chip); border:1px solid var(--chip-border);
+    color:#c02184; padding:6px 10px; border-radius:999px; font-size:.9rem; font-weight:800;
+  }
+
+  .problem{
+    background:linear-gradient(180deg, #fff, #fff6fb);
+    border:1px solid #ffe3f3;
+    border-radius:16px; padding:16px; min-height:120px; position:relative;
+  }
+  .statement{font-size:1.05rem; line-height:1.45; font-weight:700}
+  .ask{margin-top:10px; color:#7b2f6f; font-weight:800}
+
+  .answerRow{
+    margin-top:24px;
+    display:flex;
+    gap:10px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+
+  .in{
+    width:120px; padding:12px 14px; border-radius:12px; border:2px solid var(--aqua);
+    outline:none; font-weight:900; font-size:1.05rem; text-align:center; transition:.18s;
+  }
+  .btn{
+    border:none; cursor:pointer; font-weight:900; padding:12px 16px; border-radius:12px; color:#fff;
+    background:linear-gradient(135deg, var(--primary), var(--aqua));
+    box-shadow:0 10px 26px #ff7fc044; transition:.18s transform, .18s filter;
+  }
+  .btn.ghost{background:linear-gradient(135deg, #ffe0f2, #d9f6ff); color:#8a3d7d}
+
+  .feedback{min-height:28px; margin-top:8px; font-weight:800}
+  .good{color:#0d7a55}
+  .bad{color:#b30059}
+
+  .meta{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:14px}
+  .progress{height:14px; background:#f1f5f9; border-radius:999px; overflow:hidden; flex:1}
+  .bar{height:100%; width:0%; background:linear-gradient(90deg, var(--aqua), var(--primary)); transition:width .3s}
+  .score{
+    font-weight:900; background:#fff0fa; border:1px solid #ffd2ef; color:#b12282;
+    padding:8px 12px; border-radius:12px; display:flex; gap:10px; align-items:center;
+  }
+
+  .summary{display:grid; grid-template-columns: 1fr auto; gap:8px; align-items:center}
+  .sum-item{padding:10px 12px; background:#fff7fd; border:1px solid #ffe0f6; border-radius:10px; font-weight:800}
+  .status-ok{color:#0d7a55}
+  .status-bad{color:#b30059}
+
+  .overlay{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:#0005; z-index:30}
+  .modal{
+    width:min(620px, 94%); background:#fff; border-radius:24px; padding:22px;
+    box-shadow:0 30px 80px rgba(0,0,0,.25); text-align:center;
+  }
+  .modal h2{margin:6px 0 2px; color:#c82182}
+  .big{font-size:3rem}
+
+  .final-stats{display:flex; gap:12px; justify-content:center; margin:12px 0}
+  .pill{padding:10px 14px; border-radius:999px; font-weight:900;
+    background:#fff0fa; border:1px solid #ffd2ef; color:#b12282;
+  }
+
+  .confetti{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:40;}
+  .piece{position:absolute; top:-10px; width:10px; height:16px; opacity:.9; border-radius:2px;
+    animation:fall linear forwards, spin linear forwards;
+  }
+  @keyframes fall{to{transform:translateY(110vh)}}
+  @keyframes spin{to{transform:rotate(720deg)}}
+
+  @media (max-width:900px){
+    .grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <button class="logo" onclick="window.location.href='segundo-grado.html'">↩</button>
+      <h1>Desafío de Sumas y Restas — 5 Niveles</h1>
+    </div>
+    <div class="levels" id="levels">
+      <button class="lvl" data-level="1" aria-current="true">Nivel 1</button>
+      <button class="lvl" data-theme="aqua" data-level="2">Nivel 2</button>
+      <button class="lvl" data-theme="lila" data-level="3">Nivel 3</button>
+      <button class="lvl" data-level="4">Nivel 4</button>
+      <button class="lvl" data-theme="aqua" data-level="5">Nivel 5</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <div class="title">Resuelve el problema</div>
+      <div class="hint">
+        <span class="chip">😁😁😀</span>
+        <span class="chip">10 ejercicios por nivel</span>
+        <span class="chip">Si te equivocas, te mostramos la respuesta como ayuda</span>
+      </div>
+
+      <div class="problem">
+        <div id="statement" class="statement"></div>
+        <div id="ask" class="ask"></div>
+        <div class="answerRow">
+          <input id="answerInput" class="in" type="number" inputmode="numeric" placeholder="Tu respuesta" />
+          <button id="checkBtn" class="btn">Comprobar</button>
+          <button id="skipBtn" class="btn ghost">Omitir</button>
+        </div>
+        <div id="feedback" class="feedback"></div>
+      </div>
+
+      <div class="meta">
+        <div class="progress"><div id="bar" class="bar"></div></div>
+        <div class="score" id="scoreBox">✅ 0 • ❌ 0</div>
+      </div>
+    </section>
+
+    <aside class="card">
+      <div class="title">Tu avance</div>
+      <div id="summary" class="summary"></div>
+    </aside>
+  </div>
+</div>
+
+<div id="overlay" class="overlay">
+  <div class="modal">
+    <div id="finalIcon" class="big">🎉</div>
+    <h2 id="finalTitle">¡Felicidades!</h2>
+    <p id="finalMsg">Has completado el nivel.</p>
+    <div class="final-stats">
+      <div id="finalOk" class="pill">Aciertos: 0</div>
+      <div id="finalBad" class="pill">Errores: 0</div>
+    </div>
+    <div style="display:flex; gap:10px; justify-content:center; margin-top:6px">
+      <button id="retryBtn" class="btn">Repetir nivel</button>
+      <button id="closeBtn" class="btn ghost">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div id="confetti" class="confetti"></div>
+
+<script>
+(() => {
+  const ACTIONS = ["compró","repartió","juntó","regaló","guardó","perdió"];
+  const ITEMS = ["🍎","⚽","🍬","🧸","🎈","🍩","📚","🎁"];
+  const NAMES = ["Luis","Ana","María","Carlos","Sofía","Diego","Lucía","Mateo","Elena","Javier","Pedro","Carmen","Andrés","Isabel","Rosa"];
+
+  function rng(max,min=1){return Math.floor(Math.random()*(max-min+1))+min;}
+
+  function makeProblem(level){
+    const ranges={1:[1,5],2:[2,10],3:[3,15],4:[5,20],5:[10,30]};
+    const [min,max] = ranges[level] || ranges[3];
+    let a = rng(max,min), b = rng(max,min);
+
+    const sumActions=["compró","juntó","recibió","se encontró"];
+    const subActions=["perdió","regaló"];
+    const operation = Math.random() > 0.5 ? "+" : "-";
+    let action = operation==="+" ? sumActions[rng(sumActions.length,1)-1] : subActions[rng(subActions.length,1)-1];
+
+    if(operation==="-" && b>a) b=a;
+
+    const name = NAMES[rng(NAMES.length,1)-1];
+    const item = ITEMS[rng(ITEMS.length,1)-1];
+
+    let statement = `${name} tenía <b>${a}</b> ${item}, luego ${action} <b>${b}</b> ${item}.`;
+    if(action==="se encontró") statement = `${name} tenía <b>${a}</b> ${item}, luego se encontró con <b>${b}</b> ${item}.`;
+
+    const ask = `¿Cuántos ${item} tiene ahora?`;
+    const answer = operation==="+" ? a+b : a-b;
+
+    return {a,b,operation,statement,ask,answer};
+  }
+
+  function makeSet(level){return Array.from({length:10}, ()=>makeProblem(level));}
+
+  let level=1, problems=makeSet(level), idx=0, ok=0, bad=0, history=[];
+
+  const $statement = document.getElementById('statement');
+  const $ask = document.getElementById('ask');
+  const $input = document.getElementById('answerInput');
+  const $check = document.getElementById('checkBtn');
+  const $skip  = document.getElementById('skipBtn');
+  const $feedback = document.getElementById('feedback');
+  const $bar = document.getElementById('bar');
+  const $score = document.getElementById('scoreBox');
+  const $summary = document.getElementById('summary');
+  const $overlay = document.getElementById('overlay');
+  const $finalIcon = document.getElementById('finalIcon');
+  const $finalTitle = document.getElementById('finalTitle');
+  const $finalMsg = document.getElementById('finalMsg');
+  const $finalOk = document.getElementById('finalOk');
+  const $finalBad = document.getElementById('finalBad');
+  const $retry = document.getElementById('retryBtn');
+  const $close = document.getElementById('closeBtn');
+  const $confetti = document.getElementById('confetti');
+
+  const $levels = document.getElementById('levels');
+  $levels.addEventListener('click', e=>{
+    if(e.target.classList.contains('lvl')){
+      const lvl=parseInt(e.target.dataset.level);
+      if(!isNaN(lvl)){
+        level=lvl;
+        $levels.querySelectorAll('.lvl').forEach(btn=>btn.removeAttribute('aria-current'));
+        e.target.setAttribute('aria-current','true');
+        resetLevel();
+      }
+    }
+  });
+
+  function renderProblem(){
+    const p=problems[idx];
+    $statement.innerHTML=p.statement;
+    $ask.innerHTML=p.ask;
+    $input.value="";
+    $input.focus();
+    $feedback.textContent="";
+    $feedback.className="feedback";
+    renderMeta();
+  }
+
+  function renderMeta(){
+    $bar.style.width=(idx/10)*100+"%";
+    $score.textContent=`✅ ${ok} • ❌ ${bad}`;
+    $summary.innerHTML=history.map((h,i)=>`
+      <div class="sum-item">${i+1}. ${h.q}</div>
+      <div class="sum-item ${h.correct?'status-ok':'status-bad'}">
+        ${h.correct?'✔ Correcto':'✖ Error'}
+      </div>`).join("");
+  }
+
+  function checkAnswer(){
+    const val=parseInt($input.value,10);
+    const p=problems[idx];
+    if(isNaN(val)) return;
+    if(val===p.answer){
+      ok++;
+      $feedback.textContent="¡Correcto!";
+      $feedback.classList.add("good");
+      history.push({q:`${p.a} ${p.operation} ${p.b} = ${p.answer}`, correct:true});
+    } else{
+      bad++;
+      $feedback.textContent=`Incorrecto. La respuesta era ${p.answer}`;
+      $feedback.classList.add("bad");
+      history.push({q:`${p.a} ${p.operation} ${p.b} = ${p.answer}`, correct:false});
+    }
+    idx++;
+    setTimeout(nextProblem,800);
+  }
+
+  function skipProblem(){
+    const p=problems[idx];
+    bad++;
+    history.push({q:`${p.a} ${p.operation} ${p.b} = ${p.answer}`, correct:false});
+    idx++;
+    nextProblem();
+  }
+
+  function nextProblem(){
+    if(idx>=10) endLevel();
+    else renderProblem();
+  }
+
+  function resetLevel(){
+    idx=0; ok=0; bad=0; history=[];
+    problems=makeSet(level);
+    renderProblem();
+  }
+
+  function endLevel(){
+    $finalOk.textContent=`Aciertos: ${ok}`;
+    $finalBad.textContent=`Errores: ${bad}`;
+    $overlay.style.display="flex";
+
+    if(ok>=6){
+      $finalIcon.textContent="🎉";
+      $finalTitle.textContent="¡Felicidades!";
+      $finalMsg.textContent="¡Lo lograste! Buen trabajo.";
+
+      for(let i=0;i<100;i++){
+        const piece=document.createElement("div");
+        piece.className="piece";
+        piece.style.left=Math.random()*100+"%";
+        piece.style.background=`hsl(${Math.random()*360},70%,60%)`;
+        piece.style.width=10+Math.random()*10+"px";
+        piece.style.height=10+Math.random()*10+"px";
+        piece.style.animationDuration=2+Math.random()*3+"s";
+        $confetti.appendChild(piece);
+        setTimeout(()=>{piece.remove();},5000);
+      }
+
+    } else{
+      $finalIcon.textContent="💪";
+      $finalTitle.textContent="¡No te rindas!";
+      $finalMsg.textContent="Sigue intentando para mejorar.";
+    }
+  }
+
+  $check.addEventListener('click', checkAnswer);
+  $skip.addEventListener('click', skipProblem);
+  $retry.addEventListener('click', ()=>{$overlay.style.display='none'; resetLevel();});
+  $close.addEventListener('click', ()=>{$overlay.style.display='none';});
+
+  renderProblem();
+
+})();
+</script>
+</body>
+</html>

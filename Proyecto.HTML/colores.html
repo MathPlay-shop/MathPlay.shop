@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Juego de Colores - 1º Grado</title>
+  <style>
+    :root{
+      --rosa:#ff7ab6;
+      --azul:#3b82f6;
+      --amarillo:#ffe135;
+      --verde:#b0ff9d;
+      --morado:#b28dff;
+      --naranja:#ffb347;
+      --rojo:#ff6b6b;
+      --celeste:#00d4ff;
+      --card:#ffffff;
+      --text:#263238;
+    }
+    *{ box-sizing:border-box; margin:0; padding:0; }
+    body{
+      font-family:"Nunito", ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background: linear-gradient(270deg, #ffdee9, #b5fffc, #ffd6a5, #caffbf, #9bf6ff, #a0c4ff, #bdb2ff);
+      background-size: 1400% 1400%;
+      animation: fondoAnimado 30s ease infinite;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+      color:var(--text);
+    }
+    @keyframes fondoAnimado {
+      0%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+      100%{background-position:0% 50%}
+    }
+    .app{
+      background:var(--card);
+      padding:28px;
+      border-radius:24px;
+      box-shadow:0 10px 30px rgba(0,0,0,.12);
+      width:min(95vw, 780px);
+      position:relative;
+      text-align:center;
+      overflow:hidden;
+    }
+    .app::before, .app::after{
+      content:"";
+      position:absolute;
+      width:120px; height:120px;
+      background:var(--rosa);
+      opacity:0.15;
+      border-radius:50%;
+      z-index:0;
+    }
+    .app::before{ top:-40px; left:-40px; }
+    .app::after{ bottom:-40px; right:-40px; }
+    .title{
+      font-size:clamp(22px, 4vw, 34px);
+      font-weight:900;
+      margin-bottom:20px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:12px;
+      color:#ff3c6d;
+      position:relative;
+      z-index:1;
+    }
+    .title .badge{
+      background:linear-gradient(135deg, var(--rosa), var(--azul));
+      color:white;
+      padding:6px 12px;
+      border-radius:999px;
+      font-size:14px;
+      font-weight:800;
+    }
+    .instructions{
+      font-size:18px;
+      font-weight:600;
+      margin-bottom:15px;
+      color:#444;
+    }
+    .exercise{
+      margin:20px auto;
+      padding:20px;
+      border-radius:20px;
+      background:linear-gradient(145deg,#fff,#fdfaff);
+      box-shadow:0 8px 20px rgba(0,0,0,0.08);
+      position:relative;
+      z-index:1;
+    }
+    .objects{
+      display:flex;
+      flex-wrap:wrap;
+      gap:20px;
+      justify-content:center;
+      margin-top:15px;
+    }
+    .object{
+      width:90px;
+      height:90px;
+      cursor:pointer;
+      border:3px solid transparent;
+      border-radius:16px;
+      transition:transform 0.25s, box-shadow 0.25s, border 0.25s;
+      box-shadow:0 4px 10px rgba(0,0,0,0.15);
+    }
+    .object:hover{
+      transform:scale(1.1);
+      box-shadow:0 6px 14px rgba(0,0,0,0.25);
+    }
+    .selected{
+      border:4px solid var(--azul);
+      transform:scale(1.15);
+    }
+    .matched{
+      animation:desaparecer 0.5s forwards;
+    }
+    @keyframes desaparecer {
+      from {opacity:1; transform:scale(1);}
+      to {opacity:0; transform:scale(1.4);}
+    }
+    .circle{ border-radius:50%; }
+    .square{ border-radius:12%; }
+    .rectangle{ width:120px; height:70px; border-radius:8%; }
+    .triangle{
+      width:0; height:0;
+      border-left:45px solid transparent;
+      border-right:45px solid transparent;
+      border-bottom:80px solid;
+      background:none !important;
+    }
+    .feedback{
+      font-size:22px;
+      font-weight:800;
+      margin-top:20px;
+      min-height:32px;
+    }
+    .score{
+      font-size:18px;
+      font-weight:700;
+      margin-top:10px;
+      color:#555;
+    }
+    .volver{
+      position:fixed;
+      top:15px;
+      left:15px;
+      z-index:1000;
+    }
+    .volver a{
+      font-weight:800;
+      color:#ff7ab6;
+      text-decoration:none;
+      font-size:18px;
+      background:#fff;
+      padding:8px 14px;
+      border-radius:12px;
+      box-shadow:0 4px 10px rgba(0,0,0,0.15);
+    }
+    .volver a:hover{ text-decoration:underline; }
+    .retry-btn{
+      margin-top:20px;
+      padding:10px 20px;
+      font-size:18px;
+      font-weight:700;
+      background:linear-gradient(135deg, var(--azul), var(--celeste));
+      color:white;
+      border:none;
+      border-radius:12px;
+      cursor:pointer;
+      box-shadow:0 6px 14px rgba(0,0,0,0.2);
+      transition:transform 0.2s;
+    }
+    .retry-btn:hover{
+      transform:scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <!-- Botón regresar -->
+  <div class="volver"><a href="primer-grado.html">← Regresar a los juegos</a></div>
+
+  <div class="app">
+    <div class="title">🎨 Juego de Colores <span class="badge">1º Grado</span></div>
+    <div class="instructions">👉 Une las dos figuras del mismo color. Y escucha el nombre del color en voz alta.</div>
+    <div id="game"></div>
+    <div class="feedback" id="result"></div>
+    <div class="score" id="score">✔ Aciertos: 0 | ❌ Errores: 0</div>
+  </div>
+
+  <script>
+    const colors = ["#ffe135","#b28dff","#ff7ab6","#00d4ff","#3b82f6","#b0ff9d","#ffb347","#ff6b6b"];
+    const shapes = ["circle","square","rectangle","triangle"];
+    const colorNames = {
+      "#ffe135":"Amarillo",
+      "#b28dff":"Morado",
+      "#ff7ab6":"Rosa",
+      "#00d4ff":"Celeste",
+      "#3b82f6":"Azul",
+      "#b0ff9d":"Verde",
+      "#ffb347":"Naranja",
+      "#ff6b6b":"Rojo"
+    };
+
+    let allExercises=[];
+    for(let i=0;i<15;i++){
+      let chosen=colors.sort(()=>0.5-Math.random()).slice(0,3);
+      let pairs=[];
+      chosen.forEach(c=>{
+        pairs.push({color:c,shape:shapes[Math.floor(Math.random()*shapes.length)]});
+        pairs.push({color:c,shape:shapes[Math.floor(Math.random()*shapes.length)]});
+      });
+      pairs=pairs.sort(()=>0.5-Math.random());
+      allExercises.push(pairs);
+    }
+    let exercises=allExercises.sort(()=>0.5-Math.random()).slice(0,8);
+
+    let score=0;
+    let errors=0;
+    let currentExercise=0;
+    let firstSelection=null;
+    const gameDiv=document.getElementById("game");
+    const resultDiv=document.getElementById("result");
+    const scoreDiv=document.getElementById("score");
+
+    function renderExercise(){
+      gameDiv.innerHTML="";
+      let ex=exercises[currentExercise];
+      let container=document.createElement("div");
+      container.className="exercise";
+      container.innerHTML = `<h3>Ejercicio ${currentExercise+1}</h3>`;
+      let objectsDiv=document.createElement("div");
+      objectsDiv.className="objects";
+
+      ex.forEach(item=>{
+        let obj=document.createElement("div");
+        obj.className = `object ${item.shape}`;
+        obj.dataset.color=item.color;
+        if(item.shape!=="triangle"){
+          obj.style.background=item.color;
+        }else{
+          obj.style.borderBottomColor=item.color;
+        }
+
+        obj.addEventListener("click",()=>{
+          speakColor(item.color);
+          if(obj.classList.contains("matched")) return;
+
+          if(!firstSelection){
+            firstSelection=obj;
+            obj.classList.add("selected");
+          } else if(firstSelection===obj){
+            return;
+          } else {
+            if(firstSelection.dataset.color===obj.dataset.color){
+              firstSelection.classList.remove("selected");
+              firstSelection.classList.add("matched");
+              obj.classList.add("matched");
+              score++;
+              resultDiv.textContent="✔ ¡Correcto!";
+              resultDiv.style.color="#21c07a";
+            } else {
+              firstSelection.classList.remove("selected");
+              resultDiv.textContent="❌ Incorrecto, intenta otra vez.";
+              resultDiv.style.color="#ff4d6d";
+              errors++;
+            }
+            updateScore();
+            firstSelection=null;
+
+            let remaining=container.querySelectorAll(".object:not(.matched)");
+            if(remaining.length===0){
+              setTimeout(()=>{
+                resultDiv.textContent="";
+                if(currentExercise<exercises.length-1){
+                  currentExercise++;
+                  renderExercise();
+                } else {
+                  showResult();
+                }
+              },900);
+            }
+          }
+        });
+
+        objectsDiv.appendChild(obj);
+      });
+
+      container.appendChild(objectsDiv);
+      gameDiv.appendChild(container);
+    }
+
+    function updateScore(){
+      scoreDiv.textContent = `✔ Aciertos: ${score} | ❌ Errores: ${errors}`;
+    }
+
+    function showResult(){
+      gameDiv.innerHTML="";
+      let message="";
+      if(score>=12) message="🌟 Excelente, lo hiciste genial!";
+      else if(score>=6) message="😊 Muy bien, sigue practicando!";
+      else message="💡 Ánimo, la próxima será mejor!";
+      resultDiv.innerHTML = `Tu nota: ${score} aciertos y ${errors} errores. ${message} <br><button class="retry-btn" onclick="restartGame()">🔄 Reintentar</button>`;
+      resultDiv.style.color="#ff3c6d";
+    }
+
+    function restartGame(){
+      score=0;
+      errors=0;
+      currentExercise=0;
+      updateScore();
+      renderExercise();
+      resultDiv.textContent="";
+    }
+
+    function speakColor(color){
+      const msg=new SpeechSynthesisUtterance();
+      msg.text=colorNames[color]||"Color";
+      msg.lang="es-ES";
+      speechSynthesis.cancel(); // evitar solapamiento
+      speechSynthesis.speak(msg);
+    }
+
+    renderExercise();
+  </script>
+</body>
+</html>

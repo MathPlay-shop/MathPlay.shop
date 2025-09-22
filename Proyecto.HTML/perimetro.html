@@ -1,0 +1,375 @@
+<!DOCTYPE html> 
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perímetros de Figuras</title>
+<style>
+  body {
+    font-family: 'Comic Sans MS', sans-serif;
+    background: linear-gradient(135deg, #ff4ecb, #00bff9, #ab47bc, #80fff4, #e444e9);
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    padding-top: 50px;
+  }
+
+  #btnVolver {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    background: #ab47bc;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 1000;
+  }
+  #btnVolver:hover {
+    background: #d500f9;
+  }
+
+  .container {
+    background: white;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    width: 95%;
+    max-width: 900px;
+    text-align: center;
+  }
+
+  h1 {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    color: #d500f9;
+    text-shadow: 1px 1px 2px #ff80ab;
+  }
+
+  .indicaciones {
+    font-size: 1.2rem;
+    margin-bottom: 25px;
+    color: #4a148c;
+    font-weight: bold;
+  }
+
+  .ejercicios {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .figura {
+    background: #fce4ec;
+    border: 3px solid #ff4ecb;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 5px 15px rgba(213,0,249,0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .figura p {
+    font-size: 1.2rem;
+    color: #6a1b9a;
+    margin: 0;
+  }
+
+  .formas {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    position: relative;
+  }
+
+  .cuadrado, .rectangulo, .rombo {
+    position: relative;
+  }
+
+  .cuadrado {
+    width: 80px;
+    height: 80px;
+    background: #ab47bc;
+  }
+
+  .rectangulo {
+    width: 120px;
+    height: 70px;
+    background: #6a1b9a;
+  }
+
+  .rombo {
+    width: 80px;
+    height: 80px;
+    background: #ff4ecb;
+    transform: rotate(45deg);
+    position: relative;
+  }
+
+  .triangulo-container {
+    position: relative;
+    width: 100px;
+    height: 80px;
+  }
+
+  .triangulo {
+    width: 0;
+    height: 0;
+    border-left: 50px solid transparent;
+    border-right: 50px solid transparent;
+    border-bottom: 80px solid #d500f9;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .lado {
+    position: absolute;
+    font-weight: bold;
+    color: white;
+    font-size: 0.9rem;
+    text-shadow: 1px 1px 2px black;
+  }
+
+  /* Triángulo */
+  .lado.izquierda { left: -25px; top: 50%; transform: translateY(-50%); }
+  .lado.derecha { right: -25px; top: 50%; transform: translateY(-50%); }
+  .lado.abajo { bottom: -20px; left: 50%; transform: translateX(-50%); }
+
+  /* Cuadrado y rectángulo */
+  .lado.arriba { top: -20px; left: 50%; transform: translateX(-50%); }
+  .lado.abajo-cuadrado { bottom: -20px; left: 50%; transform: translateX(-50%); }
+  .lado.izquierda-cuadrado { left: -20px; top: 50%; transform: translateY(-50%); }
+  .lado.derecha-cuadrado { right: -20px; top: 50%; transform: translateY(-50%); }
+
+/* Rombos: números rectos, no rotados */
+.rombo {
+    width: 80px;
+    height: 80px;
+    background: #ff4ecb;
+    transform: rotate(45deg); /* La figura rota */
+    position: relative;
+}
+
+.rombo .lado-rombo {
+    position: absolute;
+    font-weight: bold;
+    color: white;
+    font-size: 0.9rem;
+    text-shadow: 1px 1px 2px black;
+    transform: none; /* Números rectos, no girados */
+}
+
+.rombo .lado-rombo.arriba { top: -15px; left: 50%; transform: translateX(-50%); }
+.rombo .lado-rombo.abajo { bottom: -15px; left: 50%; transform: translateX(-50%); }
+.rombo .lado-rombo.izquierda { left: -15px; top: 50%; transform: translateY(-50%); }
+.rombo .lado-rombo.derecha { right: -15px; top: 50%; transform: translateY(-50%); }
+
+  input {
+    width: 100px;
+    padding: 6px;
+    font-size: 1.2rem;
+    border: 2px solid #6a1b9a;
+    border-radius: 8px;
+    text-align: center;
+    margin-top: 10px;
+  }
+
+  .botones {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+  }
+
+  button {
+    padding: 12px 25px;
+    border: none;
+    background: #d500f9;
+    color: white;
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+    transition: 0.3s;
+  }
+
+  button:hover {
+    background: #ff4ecb;
+    transform: scale(1.05);
+  }
+
+  #mensaje {
+    margin-top: 15px;
+    font-weight: bold;
+    font-size: 1.2rem;
+  }
+</style>
+</head>
+<body>
+
+<button id="btnVolver" onclick="window.location.href='tercer-grado.html'">⬅ Volver a los juegos</button>
+
+<div class="container">
+  <h1>📐 Perímetros de Figuras</h1>
+  <p class="indicaciones">Observa la figura y sus lados. Suma los valores de los lados y escribe el perímetro en la casilla ✏️</p>
+  <div class="ejercicios" id="ejercicios"></div>
+
+  <div class="botones">
+    <button id="btnComprobar">✅ Comprobar</button>
+    <button id="btnSiguiente">➡ Siguiente</button>
+  </div>
+
+  <div id="mensaje"></div>
+</div>
+
+<script>
+const figuras = [
+  {nombre:"Cuadrado", lados:[4,4,4,4], clase:"cuadrado"},
+  {nombre:"Rectángulo", lados:[5,3,5,3], clase:"rectangulo"},
+  {nombre:"Triángulo equilátero", lados:[3,3,3], clase:"triangulo"},
+  {nombre:"Rombo", lados:[4,4,4,4], clase:"rombo"},
+  {nombre:"Cuadrado grande", lados:[6,6,6,6], clase:"cuadrado"},
+  {nombre:"Rectángulo grande", lados:[7,4,7,4], clase:"rectangulo"},
+  {nombre:"Triángulo 2", lados:[6,5,4], clase:"triangulo"},
+  {nombre:"Rombo pequeño", lados:[2,2,2,2], clase:"rombo"},
+  {nombre:"Rectángulo pequeño", lados:[3,2,3,2], clase:"rectangulo"},
+  {nombre:"Triángulo 3", lados:[7,7,7], clase:"triangulo"},
+  {nombre:"Cuadrado 2", lados:[5,5,5,5], clase:"cuadrado"},
+  {nombre:"Rombo 2", lados:[3,3,3,3], clase:"rombo"},
+  {nombre:"Rectángulo 2", lados:[6,4,6,4], clase:"rectangulo"},
+  {nombre:"Triángulo 4", lados:[4,5,6], clase:"triangulo"},
+  {nombre:"Cuadrado 3", lados:[8,8,8,8], clase:"cuadrado"},
+  {nombre:"Rectángulo 3", lados:[5,3,5,3], clase:"rectangulo"},
+  {nombre:"Rombo 3", lados:[6,6,6,6], clase:"rombo"},
+  {nombre:"Triángulo 5", lados:[3,4,5], clase:"triangulo"},
+  {nombre:"Cuadrado 4", lados:[7,7,7,7], clase:"cuadrado"},
+  {nombre:"Rectángulo 4", lados:[4,6,4,6], clase:"rectangulo"}
+];
+
+let nivel = 0;
+const porPagina = 3;
+const ejerciciosDiv = document.getElementById("ejercicios");
+const mensaje = document.getElementById("mensaje");
+
+function mostrarEjercicios() {
+  ejerciciosDiv.innerHTML = "";
+  for(let i=nivel; i<nivel+porPagina && i<figuras.length; i++){
+    const fig = figuras[i];
+    const div = document.createElement("div");
+    div.classList.add("figura");
+
+    const p = document.createElement("p");
+    p.textContent = "Figura: " + fig.nombre;
+    div.appendChild(p);
+
+    const forma = document.createElement("div");
+    forma.classList.add("formas");
+
+    if(fig.clase === "triangulo"){
+      const cont = document.createElement("div");
+      cont.classList.add("triangulo-container");
+
+      const triangulo = document.createElement("div");
+      triangulo.classList.add("triangulo");
+      cont.appendChild(triangulo);
+
+      const ladoIzq = document.createElement("div"); ladoIzq.textContent = fig.lados[0]; ladoIzq.classList.add("lado","izquierda");
+      const ladoDer = document.createElement("div"); ladoDer.textContent = fig.lados[1]; ladoDer.classList.add("lado","derecha");
+      const ladoAbajo = document.createElement("div"); ladoAbajo.textContent = fig.lados[2]; ladoAbajo.classList.add("lado","abajo");
+
+      cont.appendChild(ladoIzq);
+      cont.appendChild(ladoDer);
+      cont.appendChild(ladoAbajo);
+
+      forma.appendChild(cont);
+    } else if(fig.clase === "rombo"){
+      const romboDiv = document.createElement("div");
+      romboDiv.classList.add("rombo");
+
+      // Números rectos en todos los lados
+      const arriba = document.createElement("div"); arriba.textContent = fig.lados[0]; arriba.classList.add("lado-rombo","arriba");
+      const derecha = document.createElement("div"); derecha.textContent = fig.lados[1]; derecha.classList.add("lado-rombo","derecha");
+      const abajo = document.createElement("div"); abajo.textContent = fig.lados[2]; abajo.classList.add("lado-rombo","abajo");
+      const izquierda = document.createElement("div"); izquierda.textContent = fig.lados[3]; izquierda.classList.add("lado-rombo","izquierda");
+
+      romboDiv.appendChild(arriba);
+      romboDiv.appendChild(derecha);
+      romboDiv.appendChild(abajo);
+      romboDiv.appendChild(izquierda);
+
+      forma.appendChild(romboDiv);
+    } else {
+      const figuraDiv = document.createElement("div");
+      figuraDiv.classList.add(fig.clase);
+
+      if(fig.lados.length === 4){
+        const a = document.createElement("div"); a.textContent = fig.lados[0]; a.classList.add("lado","arriba");
+        const b = document.createElement("div"); b.textContent = fig.lados[1]; b.classList.add("lado","derecha-cuadrado");
+        const c = document.createElement("div"); c.textContent = fig.lados[2]; c.classList.add("lado","abajo-cuadrado");
+        const d = document.createElement("div"); d.textContent = fig.lados[3]; d.classList.add("lado","izquierda-cuadrado");
+        figuraDiv.appendChild(a); figuraDiv.appendChild(b); figuraDiv.appendChild(c); figuraDiv.appendChild(d);
+      }
+
+      forma.appendChild(figuraDiv);
+    }
+
+    div.appendChild(forma);
+
+    const input = document.createElement("input");
+    input.type = "number";
+    input.dataset.valor = fig.lados.reduce((a,b)=>a+b,0);
+    input.placeholder = "Perímetro";
+    div.appendChild(input);
+
+    ejerciciosDiv.appendChild(div);
+  }
+}
+
+mostrarEjercicios();
+
+document.getElementById("btnComprobar").addEventListener("click", ()=>{
+  const inputs = document.querySelectorAll(".figura input");
+  let correcto = true;
+  inputs.forEach(input => {
+    if(Number(input.value) !== Number(input.dataset.valor)){
+      input.style.borderColor = "red";
+      correcto = false;
+    } else {
+      input.style.borderColor = "green";
+    }
+  });
+  if(correcto){
+    mensaje.textContent = "🎉 ¡Correcto! Excelente trabajo 👏";
+    mensaje.style.color = "#388e3c";
+  } else {
+    mensaje.textContent = "❌ Hay errores. Intenta de nuevo 💪";
+    mensaje.style.color = "#c62828";
+  }
+});
+
+document.getElementById("btnSiguiente").addEventListener("click", ()=>{
+  nivel += porPagina;
+  if(nivel < figuras.length){
+    mostrarEjercicios();
+    mensaje.textContent="";
+  } else {
+    mensaje.textContent = "🎉 ¡Felicidades! Completaste los ejercicios, eres maravillos@! 👏";
+    ejerciciosDiv.innerHTML="";
+    document.getElementById("btnComprobar").style.display="none";
+    document.getElementById("btnSiguiente").style.display="none";
+  }
+});
+</script>
+
+</body>
+</html>

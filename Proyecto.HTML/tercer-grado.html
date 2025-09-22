@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title> Menú de Juegos - Nivel 5</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      color: #333;
+      background: linear-gradient(270deg, #ff2bd1, #cc35da, #6ff8f8, #35dbc5, #ff30c4, #1a6bf8);
+      background-size: 1200% 1200%;
+      animation: moverDegradado 20s ease infinite;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    @keyframes moverDegradado {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    header {
+      width: 100%;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.3);
+      text-align: center;
+      font-size: 2.2em;
+      font-weight: bold;
+      color: #4b0082;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    }
+
+    /* Botón Volver con LED animado */
+    #btnVolver {
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      background: linear-gradient(270deg, #a846ff, #71e0ff, #ff00aa, #1cffc6);
+      background-size: 600% 600%;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      z-index: 1000;
+      box-shadow: 0 0 12px rgba(255,255,255,0.8);
+      animation: ledBtn 4s linear infinite;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    #btnVolver:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 20px rgba(255,255,255,1);
+    }
+
+    @keyframes ledBtn {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    h2 {
+      margin: 25px 0 30px;
+      color: #222;
+      text-align: center;
+    }
+
+    .categoria {
+      width: 85%;
+      max-width: 1100px;
+      margin-bottom: 60px; /* más espacio entre categorías */
+    }
+
+    .categoria h3 {
+      margin-bottom: 25px;
+      color: #4b0082;
+      text-align: center;
+      font-size: 1.8em;
+    }
+
+    .contenedor {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 30px; /* más espacio entre tarjetas */
+      padding-bottom: 20px;
+      justify-items: center;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.25);
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+      width: 100%;
+      max-width: 260px;
+      border: 4px solid transparent;
+      background-clip: padding-box;
+      position: relative;
+    }
+
+    /* Efecto LED morado/celeste/rosado pastel */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: -4px; left: -4px; right: -4px; bottom: -4px;
+      border-radius: 20px;
+      padding: 4px;
+      background: linear-gradient(270deg, #a846ff, #71e0ff, #ff00aa, #1cffc6);
+      background-size: 600% 600%;
+      animation: ledAnim 4s linear infinite;
+      z-index: -1;
+    }
+
+    @keyframes ledAnim {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 12px 22px rgba(0,0,0,0.3);
+    }
+
+    .card img {
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+      margin-bottom: 15px;
+    }
+
+    .card h3 {
+      margin: 10px 0;
+      font-size: 1.2em;
+      color: #444;
+    }
+
+    .card p {
+      font-size: 0.9em;
+      color: #555;
+      min-height: 40px;
+    }
+
+    .card a {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 1em;
+      background: linear-gradient(to right, #ff6ec4, #7873f5);
+      color: white;
+      font-weight: bold;
+      border-radius: 30px;
+      text-decoration: none;
+      transition: 0.3s;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card a:hover {
+      background: linear-gradient(to right, #7873f5, #ff6ec4);
+    }
+  </style>
+</head>
+<body>
+  <button id="btnVolver" onclick="window.location.href='pantallaDeInicio.html'">⬅ Inicio</button>
+
+  <header>🎮 Menú de Juegos - Tercer Grado🎮</header>
+  <h2>Elige un juego para empezar</h2>
+
+  <!-- Categoría Matemática Básica -->
+  <div class="categoria">
+    <h3>Matemática Básica</h3>
+    <div class="contenedor">
+      <div class="card">
+        <img src="https://img.icons8.com/color/96/000000/123.png" alt="Recta Numérica">
+        <h3>📏 Recta Numérica</h3>
+        <p>Completa los números que faltan en la recta.</p>
+        <a href="recta.html">Jugar</a>
+      </div>
+
+      <div class="card">
+        <img src="https://img.icons8.com/color/96/000000/geometry.png" alt="Perímetros">
+        <h3>🔷 Perímetros</h3>
+        <p>Calcula el perímetro de las figuras geométricas.</p>
+        <a href="perimetro.html">Jugar</a>
+      </div>
+
+      <div class="card">
+        <img src="https://img.icons8.com/color/96/000000/plus-math.png" alt="Sumas 4 cifras">
+        <h3>🔢 Sumas de 4 cifras</h3>
+        <p>Resuelve sumas verticales con cuatro dígitos.</p>
+        <a href="sumas4.html">Jugar</a>
+      </div>
+
+      <div class="card">
+        <img src="https://img.icons8.com/color/96/000000/divide.png" alt="Divisiones">
+        <h3>➗ Divisiones</h3>
+        <p>Practica divisiones exactas sin residuo.</p>
+        <a href="divisiones.html">Jugar</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Categoría Operaciones Avanzadas -->
+  <div class="categoria">
+    <h3>Operaciones Avanzadas</h3>
+    <div class="contenedor">
+      <div class="card">
+        <img src="https://img.icons8.com/color/96/000000/calculator.png" alt="Operaciones Combinadas">
+        <h3>➕➖✖➗ Operaciones Combinadas</h3>
+        <p>Resuelve operaciones con varios signos.</p>
+        <a href="opcombi.html">Jugar</a>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Divisiones Exactas</title>
+<style>
+body {
+  font-family: 'Comic Sans MS', sans-serif;
+  background: linear-gradient(270deg, #f94eff, #906cf1, #fd57d9, #80c6ff, #d53cec);
+  background-size: 1000% 1000%;
+  animation: moverFondo 20s ease infinite;
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  flex-direction: column;
+  padding-top: 50px;
+}
+
+@keyframes moverFondo {
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+#btnVolver {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  background: #ab47bc;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  z-index: 1000;
+}
+#btnVolver:hover { background: #d500f9; }
+
+.container {
+  background: white;
+  padding: 30px;
+  border-radius: 25px;
+  box-shadow: 0 15px 30px rgba(0,0,0,0.25);
+  width: 95%;
+  max-width: 900px;
+  text-align: center;
+}
+
+h1 {
+  font-size: 2.2rem;
+  margin-bottom: 15px;
+  color: #d500f9;
+  text-shadow: 1px 1px 2px #ff80ab;
+}
+
+.indicacion {
+  background: #e1bee7;
+  border: 3px solid #d500f9;
+  padding: 12px;
+  border-radius: 15px;
+  margin-bottom: 20px;
+  font-weight: bold;
+  color: #4a148c;
+}
+
+.ejercicios {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  align-items: center;
+}
+
+.ejercicio {
+  width: 90%;
+  max-width: 500px;
+  background: linear-gradient(135deg, #ff80ab, #d500f9);
+  border-radius: 20px;
+  padding: 25px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: white;
+  font-size: 1.5rem;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.ejercicio:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 25px rgba(0,0,0,0.35);
+}
+
+input {
+  width: 130px;
+  padding: 7px;
+  font-size: 1.4rem;
+  border: 2px solid white;
+  border-radius: 12px;
+  text-align: center;
+  margin-top: 15px;
+  background: rgba(255,255,255,0.2);
+  color: white;
+  transition: 0.3s;
+}
+
+.btnComprobarEj {
+  margin-top: 12px;
+  padding: 8px 18px;
+  border: none;
+  background: #ab47bc;
+  color: white;
+  font-size: 0.9rem;
+  font-weight: bold;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.btnComprobarEj:hover {
+  background: #ff4ecb;
+  transform: scale(1.05);
+}
+
+.resultado {
+  margin-top: 8px;
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+.botones {
+  margin-top: 30px;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+button {
+  padding: 15px 30px;
+  border: none;
+  background: #d500f9;
+  color: white;
+  font-size: 1.1rem;
+  font-weight: bold;
+  border-radius: 15px;
+  cursor: pointer;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.25);
+  transition: 0.3s;
+}
+button:hover {
+  background: #ff4ecb;
+  transform: scale(1.08);
+}
+
+#mensaje {
+  margin-top: 20px;
+  font-weight: bold;
+  font-size: 1.4rem;
+  transition: 0.3s;
+}
+</style>
+</head>
+<body>
+
+<button id="btnVolver" onclick="window.location.href='tercer-grado.html'">⬅ Volver a los juegos</button>
+
+<div class="container">
+  <h1>➗ Divisiones Exactas</h1>
+
+  <div class="indicacion">
+    📝 Resuelve las siguientes <b>divisiones exactas</b>.  
+    👉 Escribe el cociente correcto en el recuadro.
+  </div>
+
+  <div class="ejercicios" id="ejercicios"></div>
+
+  <div class="botones">
+    <button id="btnSiguiente">➡ Siguiente</button>
+  </div>
+
+  <div id="mensaje"></div>
+</div>
+
+<script>
+const totalEjercicios = 20;
+const porPagina = 3;
+let ejercicios = [];
+let nivel = 0;
+
+// Generar divisiones exactas
+function generarDivision(){
+  let divisor = Math.floor(Math.random()*19)+2; // entre 2 y 20
+  let cociente = Math.floor(Math.random()*20)+1; // entre 1 y 20
+  let dividendo = divisor * cociente; // asegura división exacta
+  return {dividendo, divisor, resultado:cociente};
+}
+
+for(let i=0;i<totalEjercicios;i++){
+  ejercicios.push(generarDivision());
+}
+
+const ejerciciosDiv = document.getElementById("ejercicios");
+const mensaje = document.getElementById("mensaje");
+
+function mostrarEjercicios(){
+  ejerciciosDiv.innerHTML = "";
+  for(let i=nivel;i<nivel+porPagina && i<ejercicios.length;i++){
+    const ex = ejercicios[i];
+    const div = document.createElement("div");
+    div.classList.add("ejercicio");
+
+    const p = document.createElement("p");
+    p.textContent = ex.dividendo + " ÷ " + ex.divisor;
+    div.appendChild(p);
+
+    const input = document.createElement("input");
+    input.type="number";
+    input.dataset.valor = ex.resultado;
+    input.placeholder="Resultado";
+    div.appendChild(input);
+
+    // botón individual
+    const btnCheck = document.createElement("button");
+    btnCheck.textContent = "✅ Comprobar";
+    btnCheck.classList.add("btnComprobarEj");
+
+    // resultado individual
+    const res = document.createElement("div");
+    res.classList.add("resultado");
+
+    btnCheck.addEventListener("click", ()=>{
+      if(Number(input.value) === Number(input.dataset.valor)){
+        input.style.borderColor = "green";
+        res.textContent = "🎉 ¡Correcto!";
+        res.style.color = "lime";
+      } else {
+        input.style.borderColor = "red";
+        res.textContent = "❌ Incorrecto, intenta otra vez";
+        res.style.color = "yellow";
+      }
+    });
+
+    div.appendChild(btnCheck);
+    div.appendChild(res);
+    ejerciciosDiv.appendChild(div);
+  }
+}
+
+mostrarEjercicios();
+
+// Botón siguiente
+document.getElementById("btnSiguiente").addEventListener("click", ()=>{
+  nivel+=porPagina;
+  if(nivel<ejercicios.length){
+    mostrarEjercicios();
+    mensaje.textContent="";
+  } else {
+    mensaje.textContent="🎉 ¡Felicidades! Completaste todos los ejercicios, eres increíble 👏";
+    ejerciciosDiv.innerHTML="";
+    document.getElementById("btnSiguiente").style.display="none";
+  }
+});
+</script>
+
+</body>
+</html>

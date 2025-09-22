@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>¡Aventura de Sumas y Restas!</title>
+  <style>
+    :root{
+      --card:#ffffff;
+      --text:#263238;
+      --good:#21c07a;
+      --bad:#ff4d6d;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; 
+      min-height:100vh; 
+      font-family:"Nunito", ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; 
+      color:var(--text);
+      background: linear-gradient(270deg, #ffdee9, #b5fffc, #ffd6a5, #caffbf, #9bf6ff, #a0c4ff, #bdb2ff);
+      background-size: 1400% 1400%;
+      animation: fondoAnimado 30s ease infinite;
+      display:grid; 
+      place-items:center;
+    }
+    @keyframes fondoAnimado {
+      0%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+      100%{background-position:0% 50%}
+    }
+
+    .app{ 
+      width:min(95vw, 780px); 
+      background:var(--card); 
+      border-radius:24px; 
+      box-shadow:0 10px 30px rgba(0,0,0,.1); 
+      padding:24px; 
+      position:relative; 
+      overflow:hidden; 
+    }
+
+    .header{ display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .title{ font-weight:900; font-size:clamp(20px, 4vw, 34px); display:flex; align-items:center; gap:12px; }
+    .title .badge{ background:linear-gradient(135deg, #ff7ab6, #7ad3ff); color:white; padding:6px 12px; border-radius:999px; font-size:14px; font-weight:800; }
+
+    .progress{ width:100%; height:12px; background:#f2f5f7; border-radius:999px; overflow:hidden; margin:18px 0 10px; }
+    .bar{ height:100%; width:0; background:linear-gradient(90deg, #ff7ab6, #ffd36e, #7ad3ff); transition:width .4s ease; }
+
+    .stats{ display:flex; align-items:center; justify-content:space-between; font-weight:800; margin-bottom:16px; }
+
+    .card{ 
+      background:linear-gradient(145deg, #fff 0%, #fff8fb 100%);
+      border-radius:30px; 
+      padding:28px; 
+      text-align:center; 
+      position:relative;
+      box-shadow:0 10px 30px rgba(255, 150, 200, 0.4),
+                 0 6px 12px rgba(0,0,0,0.1);
+    }
+
+    .instruccion{
+      font-size:18px;
+      font-weight:800;
+      color:#ff7ab6;
+      margin-bottom:12px;
+      background:#fff3f8;
+      padding:8px 14px;
+      border-radius:14px;
+      display:inline-block;
+    }
+
+    .problem{ font-size: clamp(32px, 7vw, 64px); font-weight:900; margin:6px 0 14px; }
+    .inputs{ display:flex; gap:12px; align-items:center; justify-content:center; margin-top:6px; flex-wrap:wrap; }
+    input[type="number"]{ width:140px; font-size: clamp(22px, 4vw, 28px); text-align:center; padding:10px 12px; border-radius:16px; border:2px solid #e6eef3; }
+    .feedback{ min-height:28px; font-size:20px; font-weight:800; margin-top:10px; }
+    .feedback.ok{ color:var(--good); }
+    .feedback.no{ color:var(--bad); }
+
+    .hidden{ display:none !important; }
+    .result{ text-align:center; }
+    .score{ font-size: clamp(36px, 8vw, 72px); font-weight:900; margin:6px 0; }
+    .trophy{ font-size:48px; }
+    .mini{ font-size:14px; opacity:.7; }
+
+    .controls-row { display:flex; gap:12px; justify-content:center; margin-top:12px; flex-wrap:wrap; }
+    .btn-primary{ border:none; padding:12px 18px; border-radius:16px; font-weight:900; font-size:18px; cursor:pointer; transition: transform .05s ease, box-shadow .2s ease, opacity .2s ease; background:linear-gradient(135deg, #7ad3ff, #ff7ab6); color:white; }
+    .btn-ghost{ background:#f6fbff; color:#245b6b; border:2px solid #ddecf4; padding:8px 12px; border-radius:12px; font-weight:800; cursor:pointer; }
+    .btn-secondary{ background:#fff8f2; border:2px solid #ffd6c9; padding:10px 14px; border-radius:12px; font-weight:800; cursor:pointer; }
+    .confetti{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:999; font-size:20px; }
+  </style>
+</head>
+<body>
+
+  <div style="position: fixed; top: 15px; left: 15px; z-index: 1000;">
+    <a href="primer-grado.html" style="font-weight:800; color:#ff7ab6; text-decoration:none; font-size:18px; background:#fff; padding:8px 14px; border-radius:12px; box-shadow:0 4px 10px rgba(0,0,0,0.15);">← Regresar a los juegos</a>
+  </div>
+
+  <div class="app" role="application" aria-label="Juego de sumas y restas para niños">
+    <header class="header">
+      <div class="title">🎈 ¡Aventura de Sumas y Restas! <span class="badge">1º Grado</span></div>
+      <button class="btn-ghost" id="btnReiniciarTop" aria-label="Reiniciar juego">↻ Reiniciar</button>
+    </header>
+
+    <div class="progress" aria-hidden="true"><div id="bar" class="bar"></div></div>
+    <div class="stats"><div id="etiquetaProgreso">Ejercicio 1 de 10</div><div>⭐ Puntaje: <span id="puntos">0</span></div></div>
+
+    <main id="pantallaJuego" class="card" aria-live="polite">
+      <div id="instruccion" class="instruccion">Resuelve la operación y escribe tu respuesta</div>
+      <div class="problem" id="enunciado">5 + 3 = ?</div>
+
+      <div class="inputs">
+        <input id="respuesta" type="number" min="0" max="20" autocomplete="off" inputmode="numeric" aria-label="Escribe tu respuesta">
+        <div class="controls-row" style="margin-left:6px;">
+          <button id="btnResponder" class="btn-primary" aria-label="Responder">Responder ▶</button>
+          <button id="btnSiguiente" class="btn-secondary" aria-label="Siguiente" disabled>Siguiente ➜</button>
+        </div>
+      </div>
+
+      <div id="feedback" class="feedback" aria-live="assertive"></div>
+    </main>
+
+    <section id="pantallaFinal" class="result hidden">
+      <div class="trophy">🏆</div>
+      <div class="score" id="textoScore">8 / 10</div>
+      <p id="mensajeFinal" style="font-size:20px; font-weight:800; margin-top:0;">¡Excelente trabajo!</p>
+      <p class="mini">Consejo: practica un poquito cada día ✨</p>
+      <div class="controls-row" style="margin-top:10px;">
+        <button id="btnJugarOtraVez" class="btn-primary">Jugar otra vez</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="confetti" class="confetti" aria-hidden="true"></div>
+
+  <script>
+    const TOTAL = 10;
+    const entrada = document.getElementById('respuesta');
+    const enunciado = document.getElementById('enunciado');
+    const feedback = document.getElementById('feedback');
+    const puntosEl = document.getElementById('puntos');
+    const etiquetaProgreso = document.getElementById('etiquetaProgreso');
+    const bar = document.getElementById('bar');
+    const pantallaJuego = document.getElementById('pantallaJuego');
+    const pantallaFinal = document.getElementById('pantallaFinal');
+    const textoScore = document.getElementById('textoScore');
+    const mensajeFinal = document.getElementById('mensajeFinal');
+    const btnResponder = document.getElementById('btnResponder');
+    const btnReiniciarTop = document.getElementById('btnReiniciarTop');
+    const btnJugarOtraVez = document.getElementById('btnJugarOtraVez');
+    const btnSiguiente = document.getElementById('btnSiguiente');
+    const confettiCont = document.getElementById('confetti');
+
+    let ejercicios = [];
+    let idx = 0;
+    let puntos = 0;
+
+    function rand(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+    function generarEjercicios(){
+      const arr = [];
+      for(let i=0; i<TOTAL; i++){
+        const esSuma = Math.random() < 0.5;
+        let a = rand(0, 10);
+        let b = rand(0, 10);
+        if(!esSuma){ if(a < b){ [a,b] = [b,a]; } }
+        else { while(a + b > 20){ a = rand(0, 10); b = rand(0, 10); } }
+        const op = esSuma ? '+' : '−';
+        const respuesta = esSuma ? (a + b) : (a - b);
+        arr.push({ a, b, op, respuesta });
+      }
+      return arr;
+    }
+
+    function mostrarActual(){
+      const e = ejercicios[idx];
+      enunciado.textContent = `${e.a} ${e.op} ${e.b} = ?`;
+      etiquetaProgreso.textContent = `Ejercicio ${idx+1} de ${TOTAL}`;
+      bar.style.width = `${(idx/TOTAL)*100}%`;
+      entrada.value = '';
+      entrada.focus();
+      feedback.textContent = '';
+      feedback.className = 'feedback';
+      btnResponder.disabled = false;
+      btnSiguiente.disabled = true;
+    }
+
+    function lanzarConfettiSimple(){
+      const piezas = 40;
+      const emojis = ['🎉','✨','🎈','🌟','💫','🎊'];
+      for(let i=0;i<piezas;i++){
+        const s = document.createElement('span');
+        s.textContent = emojis[rand(0, emojis.length-1)];
+        s.style.left = (Math.random()*100) + 'vw';
+        s.style.top = (-10 - Math.random()*10) + 'vh';
+        s.style.opacity = '1';
+        s.style.position = 'absolute';
+        s.style.fontSize = (12 + Math.random()*18) + 'px';
+        s.style.pointerEvents = 'none';
+        s.style.animation = `fall ${1.6 + Math.random()}s linear forwards`;
+        confettiCont.appendChild(s);
+        setTimeout(()=> s.remove(), 2200);
+      }
+    }
+
+    function calificarMensaje(score){
+      if(score >= 9) return {texto:'¡Excelente! 🎉 ¡Súper campeón!', color:'var(--good)'};
+      if(score >= 7) return {texto:'¡Muy bien! 🌟 Sigue así.', color:'#0ea5e9'};
+      if(score >= 5) return {texto:'¡Vas por buen camino! 💪 Practiquemos más.', color:'#f59e0b'};
+      return {texto:'¡No te rindas! 💖 Tú puedes.', color:'var(--bad)'};
+    }
+
+    function responder(){
+      const e = ejercicios[idx];
+      const valor = Number(entrada.value);
+      if(Number.isNaN(valor) || entrada.value === ''){
+        entrada.focus();
+        entrada.animate([{transform:'scale(1.0)'},{transform:'scale(1.05)'},{transform:'scale(1.0)'}], {duration:200});
+        return;
+      }
+      const correcto = valor === e.respuesta;
+      if(correcto){ puntos++; puntosEl.textContent = puntos; }
+      feedback.textContent = correcto ? '¡Correcto! ✔' : `Ups, era ${e.respuesta}…`;
+      feedback.className = 'feedback ' + (correcto ? 'ok' : 'no');
+
+      if(correcto && idx === TOTAL-1 && puntos >= 9){ lanzarConfettiSimple(); }
+
+      btnResponder.disabled = true;
+      btnSiguiente.disabled = false;
+    }
+
+    function siguiente(){
+      idx++;
+      if(idx < TOTAL){
+        mostrarActual();
+      } else {
+        finalizar();
+      }
+    }
+
+    function finalizar(){
+      bar.style.width = '100%';
+      pantallaJuego.classList.add('hidden');
+      pantallaFinal.classList.remove('hidden');
+      textoScore.textContent = `${puntos} / ${TOTAL}`;
+      const m = calificarMensaje(puntos);
+      mensajeFinal.textContent = m.texto;
+      mensajeFinal.style.color = m.color;
+      if(puntos >= 9){ lanzarConfettiSimple(); }
+    }
+
+    function limpiarConfetti(){ confettiCont.innerHTML = ''; }
+
+    function reiniciar(){
+      limpiarConfetti();
+      ejercicios = generarEjercicios();
+      idx = 0;
+      puntos = 0;
+      puntosEl.textContent = puntos;
+      pantallaFinal.classList.add('hidden');
+      pantallaJuego.classList.remove('hidden');
+      mostrarActual();
+    }
+
+    btnResponder.addEventListener('click', responder);
+    btnSiguiente.addEventListener('click', siguiente);
+    entrada.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') responder(); });
+    btnReiniciarTop.addEventListener('click', reiniciar);
+    btnJugarOtraVez.addEventListener('click', reiniciar);
+
+    reiniciar();
+  </script>
+</body>
+</html>
